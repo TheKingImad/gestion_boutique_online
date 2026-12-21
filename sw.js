@@ -5,15 +5,15 @@
 // To push an update to your users, raise the version number in CACHE_NAME.
 
 var CACHE_PREFIX = 'dmb-agent-cache-';
-var CACHE_NAME = CACHE_PREFIX + 'v1';
+var CACHE_NAME = CACHE_PREFIX + 'v2';
 var PRECACHE_URLS = [
-  '/',
-  '/manifest.json',
-  '/pwa-icons/icon-192x192.png',
-  '/pwa-icons/icon-512x512.png',
-  '/offline.html'
+  './',
+  'manifest.json',
+  'pwa-icons/icon-192x192.png',
+  'pwa-icons/icon-512x512.png',
+  'offline.html'
 ];
-var OFFLINE_URL = '/offline.html';
+var OFFLINE_URL = 'offline.html';
 var CACHE_PAGES = false;
 
 // Install: pre-cache the core files (a missing file is skipped, not fatal)
