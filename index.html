@@ -4,6 +4,21 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <link rel="manifest" href="/manifest.json">
+    <!-- iOS Support -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="DMB Agent">
+    <link rel="apple-touch-icon" sizes="180x180" href="/pwa-icons/apple-touch-icon.png">
+
+    <!-- Windows -->
+    <meta name="msapplication-TileImage" content="/pwa-icons/icon-144x144.png">
+
+    <!-- Standard Favicon -->
+    <link rel="icon" type="image/png" sizes="32x32" href="/pwa-icons/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="96x96" href="/pwa-icons/icon-96x96.png">
+
     <title>DMB Agent</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
@@ -2831,6 +2846,17 @@
                 showLogin();
             }
         });
+    </script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function () {
+                navigator.serviceWorker.register('/sw.js').then(function (reg) {
+                    console.log('Service Worker registered:', reg.scope);
+                }).catch(function (err) {
+                    console.log('Service Worker failed:', err);
+                });
+            });
+        }
     </script>
 </body>
 
