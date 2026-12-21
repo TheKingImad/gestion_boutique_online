@@ -1,0 +1,2837 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>DMB Agent</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <style>
+        :root {
+            --safe-top: 0px;
+            --safe-bottom: 0px;
+            --safe-left: 0px;
+            --safe-right: 0px;
+            --bg: #0f1115;
+            --bg-side: #151920;
+            --bg-card: #1b2029;
+            --bg-hover: #232a34;
+            --border: #2a313d;
+            --border-light: #232a34;
+            --text: #e8eaed;
+            --text-secondary: #9aa3af;
+            --text-muted: #6b7280;
+            --accent: #d4af6a;
+            --accent-dark: #b8943f;
+            --accent-light: rgba(212, 175, 106, 0.12);
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #3b82f6;
+            --radius: 10px;
+            --radius-sm: 6px;
+            --radius-lg: 14px;
+            --shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+            --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.5);
+            --font: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+
+        @supports (padding: env(safe-area-inset-bottom)) {
+            :root {
+                --safe-top: env(safe-area-inset-top, 0px);
+                --safe-bottom: env(safe-area-inset-bottom, 0px);
+                --safe-left: env(safe-area-inset-left, 0px);
+                --safe-right: env(safe-area-inset-right, 0px);
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html,
+        body {
+            height: 100%;
+        }
+
+        body {
+            font-family: var(--font);
+            background: var(--bg);
+            color: var(--text);
+            font-size: 14px;
+            line-height: 1.5;
+            overflow: hidden;
+        }
+
+        button {
+            font-family: inherit;
+            cursor: pointer;
+        }
+
+        input,
+        select,
+        textarea {
+            font-family: inherit;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        /* ═══════════ LAYOUT ═══════════ */
+        .layout {
+            display: grid;
+            grid-template-columns: 240px 1fr;
+            height: 100vh;
+            height: 100dvh;
+            padding-top: var(--safe-top);
+            padding-bottom: var(--safe-bottom);
+            padding-left: var(--safe-left);
+            padding-right: var(--safe-right);
+            box-sizing: border-box;
+            overflow: hidden;
+        }
+
+        @media (max-width: 900px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ═══════════ SIDEBAR ═══════════ */
+        .sidebar {
+            background: var(--bg-side);
+            border-inline-end: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        @media (max-width: 900px) {
+            .sidebar {
+                position: fixed;
+                top: var(--safe-top);
+                bottom: var(--safe-bottom);
+                left: var(--safe-left);
+                width: 240px;
+                transform: translateX(-100%);
+                transition: transform 0.3s;
+                z-index: 100;
+            }
+
+            html[dir="rtl"] .sidebar {
+                left: auto;
+                right: var(--safe-right);
+                transform: translateX(100%);
+            }
+
+            .sidebar.open {
+                transform: translateX(0) !important;
+            }
+        }
+
+        .sidebar-brand {
+            padding: 18px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 800;
+            font-size: 1.05rem;
+            letter-spacing: 0.02em;
+        }
+
+        .sidebar-brand .dot {
+            width: 8px;
+            height: 8px;
+            background: var(--accent);
+            border-radius: 50%;
+        }
+
+        .sidebar-brand span:last-child {
+            color: var(--accent);
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: var(--radius-sm);
+            color: var(--text-secondary);
+            font-weight: 500;
+            transition: all 0.15s;
+            border: none;
+            background: none;
+            text-align: start;
+            width: 100%;
+            font-size: 0.88rem;
+        }
+
+        .nav-item:hover {
+            background: var(--bg-hover);
+            color: var(--text);
+        }
+
+        .nav-item.active {
+            background: var(--accent-light);
+            color: var(--accent);
+        }
+
+        .nav-item i {
+            width: 16px;
+            height: 16px;
+        }
+
+        .sidebar-footer {
+            padding: 10px 12px;
+            border-top: 1px solid var(--border);
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        /* ═══════════ MAIN ═══════════ */
+        .main {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            min-width: 0;
+        }
+
+        .topbar {
+            height: 60px;
+            padding: 0 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: var(--bg-side);
+            flex-shrink: 0;
+        }
+
+        .topbar h1 {
+            font-size: 1.05rem;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+
+        .topbar .menu-btn {
+            display: none;
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius-sm);
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text);
+            align-items: center;
+            justify-content: center;
+        }
+
+        @media (max-width: 900px) {
+            .topbar .menu-btn {
+                display: inline-flex;
+            }
+        }
+
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            padding-bottom: calc(20px + var(--safe-bottom));
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* ═══════════ STATS & TOOLBAR ═══════════ */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius);
+            padding: 16px;
+        }
+
+        .stat-card .stat-label {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .stat-card .stat-value {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--text);
+            line-height: 1.1;
+        }
+
+        .stat-card .stat-sub {
+            font-size: 0.72rem;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .stat-card.accent {
+            border-color: var(--accent-dark);
+        }
+
+        .stat-card.accent .stat-value {
+            color: var(--accent);
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .toolbar input,
+        .toolbar select {
+            padding: 9px 12px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: var(--bg-card);
+            color: var(--text);
+            font-size: 0.85rem;
+            transition: all 0.15s;
+        }
+
+        .toolbar input {
+            flex: 1;
+            min-width: 160px;
+        }
+
+        .toolbar input:focus,
+        .toolbar select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px var(--accent-light);
+        }
+
+        /* ═══════════ DATA ROWS (CLIENTS) ═══════════ */
+        .data-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .data-row {
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius);
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.15s;
+        }
+
+        .data-row:hover {
+            border-color: var(--border);
+            background: var(--bg-hover);
+        }
+
+        .data-row .row-thumb {
+            width: 44px;
+            height: 44px;
+            border-radius: var(--radius-sm);
+            background: var(--bg-hover);
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            overflow: hidden;
+        }
+
+        .data-row .row-thumb i {
+            width: 20px;
+            height: 20px;
+        }
+
+        .data-row .row-main {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .data-row .row-title {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .data-row .row-sub {
+            font-size: 0.74rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+        }
+
+        /* ═══════════ FILTERS ═══════════ */
+        .orders-filter-bar {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+            align-items: center;
+        }
+
+        .orders-filter-bar input {
+            flex: 1;
+            min-width: 180px;
+            padding: 9px 14px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: var(--bg-card);
+            color: var(--text);
+            font-size: 0.85rem;
+        }
+
+        .orders-filter-bar input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px var(--accent-light);
+        }
+
+        .orders-filter-bar select {
+            padding: 9px 12px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: var(--bg-card);
+            color: var(--text);
+            font-size: 0.82rem;
+            cursor: pointer;
+        }
+
+        .orders-filter-bar select:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .orders-date-range {
+            display: none;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .orders-date-range.show {
+            display: inline-flex;
+        }
+
+        .orders-date-range input {
+            padding: 8px 10px;
+            font-size: 0.8rem;
+            min-width: 130px;
+        }
+
+        .orders-date-range span {
+            color: var(--text-muted);
+            font-size: 0.78rem;
+        }
+
+        .orders-summary {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 12px;
+            padding: 8px 12px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-sm);
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            flex-wrap: wrap;
+        }
+
+        .orders-summary .summary-count {
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .orders-summary .summary-revenue {
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .orders-summary .unsaved-flag {
+            color: var(--warning);
+            font-weight: 700;
+        }
+
+        /* ═══════════ BUTTONS ═══════════ */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 9px 16px;
+            border-radius: var(--radius-sm);
+            font-size: 0.85rem;
+            font-weight: 600;
+            border: 1px solid transparent;
+            transition: all 0.15s;
+            white-space: nowrap;
+        }
+
+        .btn i {
+            width: 15px;
+            height: 15px;
+        }
+
+        .btn-sm {
+            padding: 6px 10px;
+            font-size: 0.78rem;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #141414;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-dark);
+        }
+
+        .btn-secondary {
+            background: var(--bg-card);
+            border-color: var(--border);
+            color: var(--text);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-hover);
+        }
+
+        .btn-danger {
+            background: transparent;
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        .btn-danger:hover {
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        .btn-icon {
+            padding: 8px;
+            width: 34px;
+            height: 34px;
+            justify-content: center;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* ═══════════ ORDERS GRID ═══════════ */
+        .orders-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 12px;
+        }
+
+        .order-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .order-card.dirty {
+            border-color: var(--warning);
+            box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.18);
+        }
+
+        .order-card-photos {
+            display: flex;
+            gap: 3px;
+            padding: 10px 10px 0;
+            height: 84px;
+            cursor: pointer;
+        }
+
+        .order-card-photos img {
+            width: 68px;
+            height: 68px;
+            border-radius: var(--radius-sm);
+            object-fit: cover;
+            background: var(--bg-hover);
+            flex-shrink: 0;
+        }
+
+        .order-card-photos .more {
+            width: 68px;
+            height: 68px;
+            border-radius: var(--radius-sm);
+            background: var(--bg-hover);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            flex-shrink: 0;
+        }
+
+        .order-card-body {
+            padding: 10px 14px 12px;
+            flex: 1;
+            cursor: pointer;
+        }
+
+        .order-card-id {
+            font-weight: 700;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            letter-spacing: 0.02em;
+        }
+
+        .order-card-name {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--text);
+            margin: 2px 0 4px;
+        }
+
+        .order-card-meta {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .order-card-total {
+            font-weight: 800;
+            font-size: 1.05rem;
+            color: var(--accent);
+            margin-top: 8px;
+        }
+
+        .order-card-actions {
+            display: flex;
+            gap: 6px;
+            padding: 8px 12px;
+            border-top: 1px solid var(--border-light);
+        }
+
+        .order-card-actions select {
+            flex: 1;
+            padding: 6px 10px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            background: var(--bg-hover);
+            color: var(--text);
+            font-size: 0.78rem;
+            cursor: pointer;
+        }
+
+        .order-card-actions select:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .order-bottles-section {
+            padding: 10px 14px 12px;
+            border-top: 1px solid var(--border-light);
+            background: var(--bg);
+        }
+
+        .order-bottles-title {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .order-bottles-title i {
+            width: 13px;
+            height: 13px;
+            color: var(--accent);
+        }
+
+        .order-bottles-grid {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+        }
+
+        .order-bottle-item {
+            flex-shrink: 0;
+            width: 72px;
+            text-align: center;
+        }
+
+        .order-bottle-item img {
+            width: 72px;
+            height: 72px;
+            border-radius: var(--radius-sm);
+            object-fit: cover;
+            background: var(--bg-hover);
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .order-bottle-name {
+            font-size: 0.66rem;
+            color: var(--text-secondary);
+            line-height: 1.2;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+
+        /* ═══════════ END OF LIST ═══════════ */
+        .end-of-list {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 22px 12px 12px;
+            color: var(--text-muted);
+            font-size: 0.74rem;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .end-of-list::before,
+        .end-of-list::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+            max-width: 80px;
+        }
+
+        /* ═══════════ EMPTY / LOADING ═══════════ */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+        }
+
+        .empty-state i {
+            width: 40px;
+            height: 40px;
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            font-size: 0.9rem;
+        }
+
+        .loader {
+            width: 24px;
+            height: 24px;
+            border: 3px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 40px auto;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* ═══════════ MODALS (with safe area) ═══════════ */
+        .modal-overlay {
+            position: fixed;
+            top: var(--safe-top);
+            right: var(--safe-right);
+            bottom: var(--safe-bottom);
+            left: var(--safe-left);
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 200;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            backdrop-filter: blur(4px);
+            box-sizing: border-box;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+            animation: fadeIn 0.2s;
+        }
+
+        .modal {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            width: 100%;
+            max-width: 720px;
+            max-height: 100%;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        @media (max-width: 640px) {
+            .modal-overlay {
+                padding: 0;
+            }
+
+            .modal {
+                max-width: 100%;
+                border-radius: 0;
+                height: 100%;
+                border: none;
+            }
+        }
+
+        .modal-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+        }
+
+        .modal-header h2 {
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .modal-header button {
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius-sm);
+            border: none;
+            background: var(--bg-hover);
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-header button:hover {
+            color: var(--text);
+        }
+
+        .modal-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 18px 20px;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .modal-footer {
+            padding: 12px 20px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+            flex-shrink: 0;
+            background: var(--bg-card);
+        }
+
+        /* ═══════════ FORMS ═══════════ */
+        .form-field {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-field label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .form-field input,
+        .form-field select,
+        .form-field textarea {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: var(--bg);
+            color: var(--text);
+            font-size: 0.88rem;
+            transition: all 0.15s;
+        }
+
+        .form-field input:focus,
+        .form-field select:focus,
+        .form-field textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px var(--accent-light);
+        }
+
+        .form-field textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        /* ═══════════ ORDER DETAIL ═══════════ */
+        .order-detail-section {
+            margin-bottom: 20px;
+        }
+
+        .order-detail-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .order-detail-section-title {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 10px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .order-detail-rows {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .order-detail-info-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 6px 0;
+            font-size: 0.85rem;
+            border-bottom: 1px dashed var(--border-light);
+        }
+
+        .order-detail-info-row:last-child {
+            border-bottom: none;
+        }
+
+        .order-detail-info-row strong {
+            color: var(--text-secondary);
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .order-detail-info-row span {
+            color: var(--text);
+            text-align: end;
+            word-break: break-word;
+        }
+
+        .order-detail-items {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .order-detail-item {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            padding: 10px;
+            background: var(--bg-hover);
+            border-radius: var(--radius-sm);
+        }
+
+        .order-detail-item img {
+            width: 56px;
+            height: 56px;
+            border-radius: var(--radius-sm);
+            object-fit: cover;
+            background: var(--bg);
+            flex-shrink: 0;
+        }
+
+        .order-detail-item-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .order-detail-item-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text);
+            line-height: 1.3;
+        }
+
+        .order-detail-item-meta {
+            font-size: 0.74rem;
+            color: var(--text-muted);
+            margin-top: 3px;
+        }
+
+        .order-detail-item-price {
+            font-weight: 700;
+            color: var(--accent);
+            font-size: 0.9rem;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .order-detail-total {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 14px;
+            border-top: 2px solid var(--border);
+            margin-top: 12px;
+            font-size: 0.95rem;
+        }
+
+        .order-detail-total strong:last-child {
+            color: var(--accent);
+            font-size: 1.25rem;
+        }
+
+        /* ═══════════ TOAST ═══════════ */
+        .toast-container {
+            position: fixed;
+            bottom: calc(20px + var(--safe-bottom));
+            right: calc(20px + var(--safe-right));
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .toast {
+            padding: 11px 16px;
+            border-radius: var(--radius-sm);
+            background: var(--bg-card);
+            color: var(--text);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-lg);
+            font-size: 0.85rem;
+            font-weight: 500;
+            max-width: 340px;
+            animation: toastIn 0.3s ease;
+            border-inline-start: 3px solid var(--accent);
+        }
+
+        .toast.error {
+            border-inline-start-color: var(--danger);
+        }
+
+        .toast.success {
+            border-inline-start-color: var(--success);
+        }
+
+        @keyframes toastIn {
+            from {
+                transform: translateX(30px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* ═══════════ LOGIN ═══════════ */
+        .login-overlay {
+            position: fixed;
+            top: var(--safe-top);
+            right: var(--safe-right);
+            bottom: var(--safe-bottom);
+            left: var(--safe-left);
+            background: var(--bg);
+            z-index: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-overlay.hidden {
+            display: none;
+        }
+
+        .login-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 32px 28px;
+            max-width: 400px;
+            width: 100%;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .login-logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 800;
+            font-size: 1.2rem;
+            margin-bottom: 8px;
+        }
+
+        .login-logo .dot {
+            width: 8px;
+            height: 8px;
+            background: var(--accent);
+            border-radius: 50%;
+        }
+
+        .login-logo span:last-child {
+            color: var(--accent);
+        }
+
+        .login-card h2 {
+            font-size: 1.35rem;
+            font-weight: 700;
+            margin-bottom: 22px;
+            color: var(--text);
+        }
+
+        .login-card .form-field {
+            margin-bottom: 16px;
+        }
+
+        .login-error {
+            background: rgba(239, 68, 68, 0.12);
+            border: 1px solid var(--danger);
+            color: #fca5a5;
+            padding: 10px 12px;
+            border-radius: var(--radius-sm);
+            font-size: 0.82rem;
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
+
+        .login-help {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-align: center;
+            margin-top: 18px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ═══════════ LOGIN ═══════════ -->
+    <div class="login-overlay" id="loginOverlay">
+        <div class="login-card">
+            <div class="login-logo">
+                <span class="dot"></span>
+                <span>DMB</span> <span>Agent</span>
+            </div>
+            <h2 data-i18n="signIn">Sign in</h2>
+            <form onsubmit="doLogin(event)">
+                <div class="form-field">
+                    <label data-i18n="password">Password</label>
+                    <input type="password" id="loginPassword" autocomplete="current-password" required>
+                </div>
+                <div id="loginError" class="login-error" style="display:none;"></div>
+                <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;"
+                    id="loginSubmitBtn">
+                    <i data-lucide="log-in"></i> <span data-i18n="signIn">Sign in</span>
+                </button>
+            </form>
+            <p class="login-help" data-i18n="loginHelp">Contact your administrator if you've lost the password.</p>
+        </div>
+    </div>
+
+    <!-- ═══════════ LAYOUT ═══════════ -->
+    <div class="layout" id="mainLayout" style="display:none;">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <span class="dot"></span>
+                <span>DMB</span> <span>Agent</span>
+            </div>
+            <nav class="sidebar-nav" id="sidebarNav">
+                <button class="nav-item active" data-route="orders"><i data-lucide="shopping-bag"></i>
+                    <span data-i18n="orders">Orders</span></button>
+                <button class="nav-item" data-route="clients"><i data-lucide="users"></i>
+                    <span data-i18n="clients">Clients</span></button>
+            </nav>
+            <div class="sidebar-footer">
+                <div style="display:flex;justify-content:center;gap:4px;padding:6px 0;flex-wrap:wrap;">
+                    <button class="btn btn-secondary"
+                        style="flex:1;min-width:40px;justify-content:center;padding:6px 4px;font-size:0.75rem;"
+                        onclick="setAdminLang('en')">EN</button>
+                    <button class="btn btn-secondary"
+                        style="flex:1;min-width:40px;justify-content:center;padding:6px 4px;font-size:0.75rem;"
+                        onclick="setAdminLang('fr')">FR</button>
+                    <button class="btn btn-secondary"
+                        style="flex:1;min-width:40px;justify-content:center;padding:6px 4px;font-size:0.75rem;"
+                        onclick="setAdminLang('ar')">AR</button>
+                </div>
+                <button class="nav-item" onclick="logout()" style="color:var(--danger);margin-top:2px;">
+                    <i data-lucide="log-out"></i> <span data-i18n="logout">Logout</span>
+                </button>
+                <div style="margin-top:10px;">DMB Agent · v1.0</div>
+            </div>
+        </aside>
+
+        <div class="backdrop" id="backdrop" onclick="toggleSidebar()"
+            style="display:none;position:fixed;top:var(--safe-top);bottom:var(--safe-bottom);left:var(--safe-left);right:var(--safe-right);background:rgba(0,0,0,0.5);z-index:99;">
+        </div>
+
+        <main class="main">
+            <div class="topbar">
+                <button class="menu-btn" onclick="toggleSidebar()"><i data-lucide="menu"></i></button>
+                <h1 id="pageTitle" data-i18n="orders">Orders</h1>
+                <div style="margin-inline-start:auto;" id="topbarActions"></div>
+            </div>
+            <div class="content" id="content"></div>
+        </main>
+    </div>
+
+    <!-- ═══════════ ORDER DETAIL MODAL ═══════════ -->
+    <div class="modal-overlay" id="orderDetailOverlay" onclick="if(event.target===this)closeOrderDetail()">
+        <div class="modal" style="max-width:720px;">
+            <div class="modal-header">
+                <h2 id="orderDetailTitle" data-i18n="orderDetails">Order details</h2>
+                <button onclick="closeOrderDetail()"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body" id="orderDetailBody"></div>
+        </div>
+    </div>
+
+    <!-- ═══════════ EDIT ORDER MODAL ═══════════ -->
+    <div class="modal-overlay" id="editOrderOverlay" onclick="if(event.target===this)closeEditOrder()">
+        <div class="modal" style="max-width:480px;">
+            <div class="modal-header">
+                <h2 id="editOrderTitle" data-i18n="editOrder">Edit order</h2>
+                <button onclick="closeEditOrder()"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-field" style="margin-bottom:12px;">
+                    <label data-i18n="customer">Customer name</label>
+                    <input type="text" id="eo_name">
+                </div>
+                <div class="form-field" style="margin-bottom:12px;">
+                    <label data-i18n="phone">Phone</label>
+                    <input type="tel" id="eo_phone">
+                </div>
+                <div class="form-field" style="margin-bottom:12px;">
+                    <label data-i18n="city">City</label>
+                    <input type="text" id="eo_wilaya" placeholder="">
+                </div>
+                <div class="form-field" style="margin-bottom:12px;">
+                    <label data-i18n="address">Address</label>
+                    <input type="text" id="eo_city">
+                </div>
+                <div class="form-field" style="margin-bottom:12px;">
+                    <label>Address (street)</label>
+                    <input type="text" id="eo_address">
+                </div>
+                <div class="form-field">
+                    <label data-i18n="orderNotes">Notes</label>
+                    <textarea id="eo_notes" style="min-height:60px;"></textarea>
+                </div>
+                <div id="eo_error" class="login-error" style="display:none;margin-top:10px;"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeEditOrder()" data-i18n="cancel">Cancel</button>
+                <button class="btn btn-primary" onclick="saveEditOrder()" data-i18n="save">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════ CONFIRM MODAL ═══════════ -->
+    <div class="modal-overlay" id="confirmOverlay">
+        <div class="modal" style="max-width:400px;">
+            <div class="modal-header">
+                <h2 id="confirmTitle" data-i18n="confirmDelete">Confirm</h2>
+                <button onclick="closeConfirm()"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <p id="confirmMessage" style="color:var(--text-secondary);line-height:1.6;"></p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="confirmCancel" onclick="closeConfirm()"
+                    data-i18n="cancel">Cancel</button>
+                <button class="btn btn-danger" id="confirmOk" data-i18n="confirm">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        // ═══════════════════════════════════════════════════════════
+        // CONFIG
+        // ═══════════════════════════════════════════════════════════
+        const API_URL = 'https://script.google.com/macros/s/AKfycbyLTA3j_AK6P4z-f2JALSJRB1ffGHccnHtL-OxT5ZoE5LzBFaIxgi-fiLjo1BFUaDXs/exec';
+        const AUTH_KEY = 'dmb_admin_token';
+        const ENTITY_CACHE_TTL = 60 * 1000;
+        const CARTE_PRICES = [
+            200, 250, 300, 350, 400, 450, 500, 600, 700, 800, 900, 1000, 1100, 1200, 1300, 1400
+        ];
+
+        // ═══════════════════════════════════════════════════════════
+        // I18N
+        // ═══════════════════════════════════════════════════════════
+        const adminI18n = {
+            en: {
+                orders: 'Orders',
+                edit: 'Edit', delete: 'Delete', save: 'Save',
+                cancel: 'Cancel', refresh: 'Refresh', search: 'Search',
+                confirm: 'Confirm', revenue: 'Revenue', pending: 'Pending',
+                searchOrders: 'Search by ID, name, phone, product…',
+                allStatuses: 'All statuses', allTime: 'All time',
+                today: 'Today', yesterday: 'Yesterday',
+                last7: 'Last 7 days', last30: 'Last 30 days',
+                customRange: 'Custom range…',
+                newestFirst: 'Newest first', oldestFirst: 'Oldest first',
+                priceAsc: 'Price ↑', priceDesc: 'Price ↓',
+                ofOrders: 'of {n} orders',
+                orderShown: 'order shown', ordersShown: 'orders shown',
+                unsavedStatusChange: 'unsaved status change',
+                noOrdersMatch: 'No orders match the current filters',
+                statusPending: 'Pending', statusConfirmed: 'Confirmed',
+                statusReady: 'Ready for pickup', statusOut: 'Out for delivery',
+                statusDelivered: 'Delivered', statusCancelled: 'Cancelled',
+                id: 'ID', status: 'Status', sortOrder: 'Sort Order',
+                address: 'Address', phone: 'Phone', city: 'City',
+                orderInfo: 'Order info', items: 'Items', total: 'Total',
+                customer: 'Customer', delivery: 'Delivery',
+                orderDetails: 'Order details', viewFullOrder: 'View full order',
+                editOrder: 'Edit order',
+                cashOnDelivery: 'Cash on delivery', pickup: 'Pickup',
+                orderNotes: 'Notes', qty: 'Qty', volume: 'Volume', type: 'Type',
+                confirmDelete: 'Delete confirmation',
+                deleteItemConfirm: 'Delete "{name}"? This cannot be undone.',
+                signIn: 'Sign in', password: 'Password',
+                logout: 'Logout',
+                welcomeBack: 'Welcome back',
+                loginHelp: 'Contact your administrator if you\'ve lost the password.',
+                updated: 'Updated', reloaded: 'Reloaded',
+                orderUpdated: 'Order updated', orderDeleted: 'Order deleted',
+                saveFailed: 'Save failed', deleteFailed: 'Delete failed',
+                resetClient: 'Reset client', resetClientConfirm: 'Clear all 6 scores for this client?',
+                pickPrice: 'Select the amount for this visit', customPrice: 'Custom',
+                all6Filled: 'All 6 slots are full — client is eligible',
+                resetDone: 'Client reset',
+                scanClient: 'Scan client card',
+                clientScanned: 'Client',
+                progression: 'Progress',
+                selected: 'Selected',
+                qrScanned: 'QR scanned',
+                clientNotFound: 'Client not found',
+                clients: 'Clients', scanQR: 'Scan QR', addExt: 'Add score', downloadCount: 'APK Downloads',
+                enterScore: 'Enter score for this visit (0-20)', saveScore: 'Save score', noCamera: 'Camera not available',
+                allClients: 'All clients', progressHigh: 'Progress ↓', progressLow: 'Progress ↑', noClientsMatch: 'No clients match',
+                paymentMethod: 'Payment method',
+                paymentReference: 'Transaction ID',
+                receipt: 'Receipt',
+                viewReceipt: 'View receipt',
+                payCod: 'Cash on delivery',
+                payCCP: 'Compte CCP',
+                payBaridiMob: 'BaridiMob',
+                homeDelivery: 'Home delivery',
+                pickupStore: 'Store pickup',
+                branchName: 'Branch',
+                pickupDate: 'Pickup date',
+                pickupTime: 'Pickup time'
+            },
+            fr: {
+                orders: 'Commandes',
+                edit: 'Modifier', delete: 'Supprimer', save: 'Enregistrer',
+                cancel: 'Annuler', refresh: 'Actualiser', search: 'Rechercher',
+                confirm: 'Confirmer', revenue: 'Revenus', pending: 'En attente',
+                searchOrders: 'Rechercher par ID, nom, téléphone, produit…',
+                allStatuses: 'Tous les statuts', allTime: 'Toujours',
+                today: 'Aujourd\'hui', yesterday: 'Hier',
+                last7: '7 derniers jours', last30: '30 derniers jours',
+                customRange: 'Plage personnalisée…',
+                newestFirst: 'Plus récentes d\'abord', oldestFirst: 'Plus anciennes d\'abord',
+                priceAsc: 'Prix ↑', priceDesc: 'Prix ↓',
+                ofOrders: 'sur {n} commandes',
+                orderShown: 'commande affichée', ordersShown: 'commandes affichées',
+                unsavedStatusChange: 'changement non enregistré',
+                noOrdersMatch: 'Aucune commande ne correspond aux filtres',
+                statusPending: 'En attente', statusConfirmed: 'Confirmée',
+                statusReady: 'Prête', statusOut: 'En livraison',
+                statusDelivered: 'Livrée', statusCancelled: 'Annulée',
+                id: 'ID', status: 'Statut', sortOrder: 'Ordre de tri',
+                address: 'Adresse', phone: 'Téléphone', city: 'Ville',
+                orderInfo: 'Informations', items: 'Articles', total: 'Total',
+                customer: 'Client', delivery: 'Livraison',
+                orderDetails: 'Détails de la commande', viewFullOrder: 'Voir la commande',
+                editOrder: 'Modifier la commande',
+                cashOnDelivery: 'Paiement à la livraison', pickup: 'Retrait',
+                orderNotes: 'Notes', qty: 'Qté', volume: 'Volume', type: 'Type',
+                confirmDelete: 'Confirmation',
+                deleteItemConfirm: 'Supprimer "{name}" ? Action irréversible.',
+                signIn: 'Connexion', password: 'Mot de passe',
+                logout: 'Déconnexion',
+                welcomeBack: 'Bon retour',
+                loginHelp: 'Contactez votre administrateur si vous avez perdu le mot de passe.',
+                updated: 'Mis à jour', reloaded: 'Actualisé',
+                orderUpdated: 'Commande mise à jour', orderDeleted: 'Commande supprimée',
+                saveFailed: 'Échec de l\'enregistrement', deleteFailed: 'Échec de la suppression',
+                resetClient: 'Réinitialiser', resetClientConfirm: 'Effacer les 6 scores de ce client ?',
+                pickPrice: 'Sélectionnez le montant de cette visite', customPrice: 'Personnalisé',
+                all6Filled: 'Les 6 slots sont pleins — le client est éligible',
+                resetDone: 'Client réinitialisé',
+                scanClient: 'Scanner la carte client',
+                clientScanned: 'Client',
+                progression: 'Progression',
+                selected: 'Sélectionnés',
+                qrScanned: 'QR scanné',
+                clientNotFound: 'Client introuvable',
+                clients: 'Clients', scanQR: 'Scanner QR', addExt: 'Ajouter score', downloadCount: 'Téléchargements APK',
+                enterScore: 'Entrez le score pour cette visite (0-20)', saveScore: 'Enregistrer', noCamera: 'Caméra indisponible',
+                allClients: 'Tous les clients', progressHigh: 'Progression ↓', progressLow: 'Progression ↑', noClientsMatch: 'Aucun client correspondant',
+                paymentMethod: 'Mode de paiement',
+                paymentReference: 'Identifiant de transaction',
+                receipt: 'Reçu',
+                viewReceipt: 'Voir le reçu',
+                payCod: 'Paiement à la livraison',
+                payCCP: 'Compte CCP',
+                payBaridiMob: 'BaridiMob',
+                homeDelivery: 'Livraison à domicile',
+                pickupStore: 'Retrait en magasin',
+                branchName: 'Succursale',
+                pickupDate: 'Date de retrait',
+                pickupTime: 'Heure de retrait'
+            },
+            ar: {
+                orders: 'الطلبات',
+                edit: 'تعديل', delete: 'حذف', save: 'حفظ',
+                cancel: 'إلغاء', refresh: 'تحديث', search: 'بحث',
+                confirm: 'تأكيد', revenue: 'الإيرادات', pending: 'قيد الانتظار',
+                searchOrders: 'بحث بالرقم أو الاسم أو الهاتف…',
+                allStatuses: 'كل الحالات', allTime: 'كل الأوقات',
+                today: 'اليوم', yesterday: 'أمس',
+                last7: 'آخر 7 أيام', last30: 'آخر 30 يوماً',
+                customRange: 'نطاق مخصص…',
+                newestFirst: 'الأحدث أولاً', oldestFirst: 'الأقدم أولاً',
+                priceAsc: 'السعر ↑', priceDesc: 'السعر ↓',
+                ofOrders: 'من {n} طلب',
+                orderShown: 'طلب معروض', ordersShown: 'طلبات معروضة',
+                unsavedStatusChange: 'تغيير حالة غير محفوظ',
+                noOrdersMatch: 'لا توجد طلبات مطابقة',
+                statusPending: 'قيد الانتظار', statusConfirmed: 'مؤكد',
+                statusReady: 'جاهز للاستلام', statusOut: 'قيد التوصيل',
+                statusDelivered: 'تم التوصيل', statusCancelled: 'ملغى',
+                id: 'المعرف', status: 'الحالة', sortOrder: 'ترتيب الفرز',
+                address: 'العنوان', phone: 'الهاتف', city: 'المدينة',
+                orderInfo: 'معلومات الطلب', items: 'المنتجات', total: 'المجموع',
+                customer: 'العميل', delivery: 'التوصيل',
+                orderDetails: 'تفاصيل الطلب', viewFullOrder: 'عرض الطلب الكامل',
+                editOrder: 'تعديل الطلب',
+                cashOnDelivery: 'الدفع عند الاستلام', pickup: 'استلام',
+                orderNotes: 'ملاحظات', qty: 'الكمية', volume: 'الحجم', type: 'النوع',
+                confirmDelete: 'تأكيد الحذف',
+                deleteItemConfirm: 'حذف "{name}"؟ لا يمكن التراجع.',
+                signIn: 'تسجيل الدخول', password: 'كلمة المرور',
+                logout: 'خروج',
+                welcomeBack: 'مرحباً بعودتك',
+                loginHelp: 'تواصل مع المسؤول إذا فقدت كلمة المرور.',
+                updated: 'تم التحديث', reloaded: 'تم التحديث',
+                orderUpdated: 'تم تحديث الطلب', orderDeleted: 'تم حذف الطلب',
+                saveFailed: 'فشل الحفظ', deleteFailed: 'فشل الحذف',
+                resetClient: 'إعادة تعيين', resetClientConfirm: 'مسح جميع النقاط الست لهذا العميل؟',
+                pickPrice: 'اختر المبلغ لهذه الزيارة', customPrice: 'مخصص',
+                all6Filled: 'جميع الخانات الست ممتلئة — العميل مؤهل',
+                resetDone: 'تمت إعادة تعيين العميل',
+                scanClient: 'امسح بطاقة العميل',
+                clientScanned: 'العميل',
+                progression: 'التقدم',
+                selected: 'المحدد',
+                qrScanned: 'تم مسح QR',
+                clientNotFound: 'العميل غير موجود',
+                clients: 'العملاء', scanQR: 'مسح QR', addExt: 'إضافة نقاط', downloadCount: 'تحميل التطبيق',
+                enterScore: 'أدخل النقاط لهذه الزيارة (0-20)', saveScore: 'حفظ النقاط', noCamera: 'الكاميرا غير متوفرة',
+                allClients: 'جميع العملاء', progressHigh: 'التقدم ↓', progressLow: 'التقدم ↑', noClientsMatch: 'لا يوجد عملاء مطابقون',
+                paymentMethod: 'طريقة الدفع',
+                paymentReference: 'معرف المعاملة',
+                receipt: 'وصل الدفع',
+                viewReceipt: 'عرض الوصل',
+                payCod: 'الدفع عند الاستلام',
+                payCCP: 'حساب CCP',
+                payBaridiMob: 'بريدي موب',
+                homeDelivery: 'توصيل إلى المنزل',
+                pickupStore: 'استلام من المحل',
+                branchName: 'الفرع',
+                pickupDate: 'تاريخ الاستلام',
+                pickupTime: 'وقت الاستلام'
+            }
+        };
+
+        let adminLang = (localStorage.getItem('dmb_admin_lang') || 'en');
+
+        function at(key, vars) {
+            let s = (adminI18n[adminLang] && adminI18n[adminLang][key]) || adminI18n.en[key] || key;
+            if (vars) {
+                Object.keys(vars).forEach(k => {
+                    s = s.replace(new RegExp('\\{' + k + '\\}', 'g'), vars[k]);
+                });
+            }
+            return s;
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // STATE
+        // ═══════════════════════════════════════════════════════════
+        const state = {
+            route: 'orders',
+            entities: {},
+            loading: {},
+            ordersSearch: '',
+            ordersSort: 'date-desc',
+            ordersStatusFilter: 'all',
+            ordersDateFilter: 'all',
+            ordersDateFrom: '',
+            ordersDateTo: '',
+            pendingStatuses: {},
+            lastFetched: {},
+            pending: {}
+        };
+
+        // ═══════════════════════════════════════════════════════════
+        // AUTH
+        // ═══════════════════════════════════════════════════════════
+        function getToken() { return localStorage.getItem(AUTH_KEY) || ''; }
+        function setToken(t) { localStorage.setItem(AUTH_KEY, t); }
+        function clearToken() { localStorage.removeItem(AUTH_KEY); }
+        function isAuthenticated() { return !!getToken(); }
+
+        // ═══════════════════════════════════════════════════════════
+        // API CLIENT
+        // ═══════════════════════════════════════════════════════════
+        async function apiGet(action, params = {}) {
+            const u = new URL(API_URL);
+            u.searchParams.set('action', action);
+            u.searchParams.set('token', getToken());
+            Object.keys(params).forEach(k => u.searchParams.set(k, params[k]));
+            u.searchParams.set('_t', Date.now());
+            const res = await fetch(u.toString(), { method: 'GET', cache: 'no-store' });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const data = await res.json();
+            if (data.error === 'unauthorized') { clearToken(); showLogin(); throw new Error('Session expired'); }
+            if (data.error) throw new Error(data.error);
+            return data;
+        }
+
+        async function apiPost(action, params = {}) {
+            const fd = new FormData();
+            fd.append('action', action);
+            fd.append('token', getToken());
+            Object.keys(params).forEach(k => fd.append(k, params[k]));
+
+            const bust = () => {
+                if (params.entity === 'orders' || action === 'deleteOrder' || action === 'updateOrderStatus') {
+                    invalidateEntity('orders');
+                }
+            };
+
+            let res;
+            try {
+                res = await fetch(API_URL, { method: 'POST', body: fd });
+            } catch (networkErr) {
+                try {
+                    await fetch(API_URL, { method: 'POST', body: fd, mode: 'no-cors' });
+                    bust();
+                    return { ok: true, blind: true };
+                } catch (e) {
+                    throw networkErr;
+                }
+            }
+
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+
+            const text = await res.text();
+            let data;
+            try {
+                data = JSON.parse(text);
+            } catch (_) {
+                bust();
+                return { ok: true, unverified: true };
+            }
+
+            if (data.error === 'unauthorized') {
+                clearToken();
+                showLogin();
+                throw new Error('Session expired');
+            }
+            if (data.error) throw new Error(data.error);
+
+            bust();
+            return data;
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // CACHE
+        // ═══════════════════════════════════════════════════════════
+        async function loadEntity(entity, force = false) {
+            if (!entity) return [];
+            const now = Date.now();
+            const last = state.lastFetched[entity] || 0;
+            if (!force && state.entities[entity] && (now - last < ENTITY_CACHE_TTL)) return state.entities[entity];
+            if (state.pending[entity]) return state.pending[entity];
+
+            state.loading[entity] = true;
+            state.pending[entity] = (async () => {
+                try {
+                    const d = await apiGet('list', { entity });
+                    state.entities[entity] = d.items || [];
+                    state.lastFetched[entity] = Date.now();
+                } catch (e) {
+                    console.error('[load]', entity, e);
+                    if (!state.entities[entity]) state.entities[entity] = [];
+                } finally {
+                    state.loading[entity] = false;
+                    delete state.pending[entity];
+                }
+                return state.entities[entity];
+            })();
+            return state.pending[entity];
+        }
+
+        function invalidateEntity(entity) {
+            if (!entity) return;
+            state.lastFetched[entity] = 0;
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // AUTH UI & ROUTING
+        // ═══════════════════════════════════════════════════════════
+        function showLogin() {
+            document.getElementById('loginOverlay').classList.remove('hidden');
+            document.getElementById('mainLayout').style.display = 'none';
+            setTimeout(() => { const pw = document.getElementById('loginPassword'); if (pw) pw.focus(); }, 100);
+            lucide.createIcons();
+        }
+        function hideLogin() {
+            document.getElementById('loginOverlay').classList.add('hidden');
+            document.getElementById('mainLayout').style.display = '';
+        }
+        async function doLogin(event) {
+            event.preventDefault();
+            const pw = document.getElementById('loginPassword').value;
+            const err = document.getElementById('loginError');
+            const btn = document.getElementById('loginSubmitBtn');
+            err.style.display = 'none';
+            btn.disabled = true;
+            try {
+                const u = new URL(API_URL);
+                u.searchParams.set('action', 'login');
+                u.searchParams.set('password', pw);
+                u.searchParams.set('_t', Date.now());
+                const res = await fetch(u.toString(), { method: 'GET', cache: 'no-store' });
+                const data = await res.json();
+                if (data.error) throw new Error(data.error);
+                if (!data.token) throw new Error('No token');
+                setToken(data.token);
+                document.getElementById('loginPassword').value = '';
+                hideLogin();
+                navigate(state.route || 'orders');
+                showToast(at('welcomeBack'), 'success');
+            } catch (e) {
+                err.textContent = e.message;
+                err.style.display = 'block';
+            } finally { btn.disabled = false; }
+        }
+        function logout() { clearToken(); showLogin(); }
+
+        function navigate(route) {
+            state.route = route;
+            document.querySelectorAll('.nav-item[data-route]').forEach(el => {
+                el.classList.toggle('active', el.dataset.route === route);
+            });
+            document.getElementById('sidebar').classList.remove('open');
+            const bd = document.getElementById('backdrop');
+            if (bd) bd.style.display = 'none';
+            document.getElementById('topbarActions').innerHTML = '';
+            renderRoute();
+        }
+
+        function renderRoute() {
+            const route = state.route || 'orders';
+            document.getElementById('pageTitle').textContent = at(route);
+            if (route === 'clients') renderClientsView();
+            else renderOrdersView();
+        }
+
+        function setAdminLang(l) {
+            adminLang = l;
+            localStorage.setItem('dmb_admin_lang', l);
+            document.documentElement.lang = l;
+            document.documentElement.dir = (l === 'ar') ? 'rtl' : 'ltr';
+
+            document.querySelectorAll('.nav-item[data-route]').forEach(el => {
+                const route = el.dataset.route;
+                const span = el.querySelector('span');
+                if (span) span.textContent = at(route);
+            });
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                el.textContent = at(el.dataset.i18n);
+            });
+
+            if (isAuthenticated()) {
+                renderRoute();
+            }
+        }
+
+        function toggleSidebar() {
+            const sb = document.getElementById('sidebar');
+            const bd = document.getElementById('backdrop');
+            sb.classList.toggle('open');
+            bd.style.display = sb.classList.contains('open') ? 'block' : 'none';
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // HELPERS
+        // ═══════════════════════════════════════════════════════════
+        function esc(s) {
+            return String(s == null ? '' : s)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+        function showToast(msg, type = '') {
+            const c = document.getElementById('toastContainer');
+            const el = document.createElement('div');
+            el.className = 'toast ' + type;
+            el.textContent = msg;
+            c.appendChild(el);
+            setTimeout(() => el.remove(), 3000);
+        }
+        function normalizePickupDate(val) {
+            if (!val) return '';
+            const s = String(val).trim();
+            if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;         // already YYYY-MM-DD
+            const d = new Date(s);
+            if (isNaN(d.getTime())) return s;
+            // Format in the shop's timezone so the day the customer picked is preserved
+            try {
+                return new Intl.DateTimeFormat('en-CA', {
+                    timeZone: 'Africa/Algiers',
+                    year: 'numeric', month: '2-digit', day: '2-digit'
+                }).format(d);                                       // → 2026-12-22
+            } catch (_) {
+                const y = d.getFullYear(), m = String(d.getMonth() + 1).padStart(2, '0'), dd = String(d.getDate()).padStart(2, '0');
+                return `${y}-${m}-${dd}`;
+            }
+        }
+        function normalizePickupTime(val) {
+            if (!val) return '';
+            const s = String(val).trim();
+            if (/^\d{2}:\d{2}$/.test(s)) return s;               // already HH:mm
+            const d = new Date(s);
+            if (isNaN(d.getTime())) return s;
+            try {
+                const parts = new Intl.DateTimeFormat('en-GB', {
+                    timeZone: 'Africa/Algiers',
+                    hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+                }).formatToParts(d).reduce((a, p) => (a[p.type] = p.value, a), {});
+                return `${parts.hour}:${parts.minute}`;
+            } catch (_) {
+                return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+            }
+        }
+        function getStatusInfo(status) {
+            const map = {
+                'pending': { cls: 'pending', label: at('statusPending') },
+                'confirmed': { cls: 'confirmed', label: at('statusConfirmed') },
+                'ready_for_pickup': { cls: 'ready', label: at('statusReady') },
+                'out_for_delivery': { cls: 'outdelivery', label: at('statusOut') },
+                'delivered': { cls: 'delivered', label: at('statusDelivered') },
+                'cancelled': { cls: 'cancelled', label: at('statusCancelled') }
+            };
+            return map[status] || { cls: 'pending', label: status };
+        }
+        function fulfillmentLabel(o) {
+            return String(o.fulfillmentMethod || o.deliveryMethod || 'delivery').toLowerCase() === 'pickup'
+                ? (at('pickupStore') || 'Store pickup')
+                : (at('homeDelivery') || 'Home delivery');
+        }
+        function paymentLabel(pm) {
+            pm = String(pm || 'cod').toLowerCase();
+            if (pm === 'ccp') return at('payCCP') || 'Compte CCP';
+            if (pm === 'baridimob') return at('payBaridiMob') || 'BaridiMob';
+            return at('payCod') || 'Cash on delivery';
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // ORDERS
+        // ═══════════════════════════════════════════════════════════
+        async function reloadOrders() {
+            const pendingCount = Object.keys(state.pendingStatuses || {}).length;
+            if (pendingCount > 0 && !confirm(`${pendingCount} unsaved. Discard and refresh?`)) return;
+            state.pendingStatuses = {};
+            await loadEntity('orders', true);
+            renderOrdersView();
+            showToast(at('reloaded'), 'success');
+        }
+
+        async function renderOrdersView() {
+            const c = document.getElementById('content');
+            c.innerHTML = '<div class="loader"></div>';
+            await Promise.all([loadEntity('orders'), loadEntity('products')]);
+            if (!isAuthenticated()) return;
+
+            document.getElementById('topbarActions').innerHTML = `
+                <button class="btn btn-secondary" onclick="reloadOrders()">
+                    <i data-lucide="refresh-cw"></i> ${at('refresh')}
+                </button>`;
+            lucide.createIcons();
+
+            const statuses = [
+                { value: 'all', label: at('allStatuses') },
+                { value: 'pending', label: at('statusPending') },
+                { value: 'confirmed', label: at('statusConfirmed') },
+                { value: 'ready_for_pickup', label: at('statusReady') },
+                { value: 'out_for_delivery', label: at('statusOut') },
+                { value: 'delivered', label: at('statusDelivered') },
+                { value: 'cancelled', label: at('statusCancelled') }
+            ];
+            const dateFilters = [
+                { value: 'all', label: at('allTime') },
+                { value: 'today', label: at('today') },
+                { value: 'yesterday', label: at('yesterday') },
+                { value: 'week', label: at('last7') },
+                { value: 'month', label: at('last30') },
+                { value: 'custom', label: at('customRange') }
+            ];
+
+            c.innerHTML = `
+                <div class="orders-filter-bar">
+                    <input type="text" id="ordersSearchInput" placeholder="${esc(at('searchOrders'))}" value="${esc(state.ordersSearch)}" oninput="onOrdersSearch(this.value)">
+                    <select id="ordersStatusFilter" onchange="onOrdersStatusFilter(this.value)">
+                        ${statuses.map(s => `<option value="${s.value}" ${state.ordersStatusFilter === s.value ? 'selected' : ''}>${esc(s.label)}</option>`).join('')}
+                    </select>
+                    <select id="ordersDateFilter" onchange="onOrdersDateFilter(this.value)">
+                        ${dateFilters.map(d => `<option value="${d.value}" ${state.ordersDateFilter === d.value ? 'selected' : ''}>${esc(d.label)}</option>`).join('')}
+                    </select>
+                    <div class="orders-date-range ${state.ordersDateFilter === 'custom' ? 'show' : ''}" id="ordersDateRange">
+                        <input type="date" value="${esc(state.ordersDateFrom)}" onchange="onOrdersCustomDate('from', this.value)">
+                        <span>→</span>
+                        <input type="date" value="${esc(state.ordersDateTo)}" onchange="onOrdersCustomDate('to', this.value)">
+                    </div>
+                    <select id="ordersSort" onchange="onOrdersSort(this.value)">
+                        <option value="date-desc" ${state.ordersSort === 'date-desc' ? 'selected' : ''}>${at('newestFirst')}</option>
+                        <option value="date-asc" ${state.ordersSort === 'date-asc' ? 'selected' : ''}>${at('oldestFirst')}</option>
+                        <option value="price-asc" ${state.ordersSort === 'price-asc' ? 'selected' : ''}>${at('priceAsc')}</option>
+                        <option value="price-desc" ${state.ordersSort === 'price-desc' ? 'selected' : ''}>${at('priceDesc')}</option>
+                    </select>
+                </div>
+                <div class="orders-summary" id="ordersSummary"></div>
+                <div id="ordersGridContainer"></div>`;
+
+            renderOrdersGrid();
+            lucide.createIcons();
+        }
+
+        function onOrdersSearch(v) { state.ordersSearch = v.trim(); renderOrdersGrid(); }
+        function onOrdersSort(v) { state.ordersSort = v; renderOrdersGrid(); }
+        function onOrdersStatusFilter(v) { state.ordersStatusFilter = v; renderOrdersGrid(); }
+        function onOrdersDateFilter(v) {
+            state.ordersDateFilter = v;
+            const r = document.getElementById('ordersDateRange');
+            if (r) r.classList.toggle('show', v === 'custom');
+            renderOrdersGrid();
+        }
+        function onOrdersCustomDate(which, v) {
+            if (which === 'from') state.ordersDateFrom = v;
+            else state.ordersDateTo = v;
+            renderOrdersGrid();
+        }
+
+        function renderOrdersGrid() {
+            const container = document.getElementById('ordersGridContainer');
+            const summary = document.getElementById('ordersSummary');
+            if (!container) return;
+
+            const allOrders = state.entities.orders || [];
+            const products = state.entities.products || [];
+
+            let list = allOrders.slice();
+
+            const q = state.ordersSearch.toLowerCase();
+            if (q) {
+                list = list.filter(o => {
+                    if (String(o.id).toLowerCase().includes(q)) return true;
+                    if (String(o.fullName || '').toLowerCase().includes(q)) return true;
+                    if (String(o.phone || '').toLowerCase().includes(q)) return true;
+                    if (String(o.city || '').toLowerCase().includes(q)) return true;
+                    if (String(o.wilaya || '').toLowerCase().includes(q)) return true;
+                    const items = Array.isArray(o.products) ? o.products
+                        : (typeof o.products === 'string' ? (() => { try { return JSON.parse(o.products); } catch (_) { return []; } })() : []);
+                    return items.some(p => String(p.name || '').toLowerCase().includes(q));
+                });
+            }
+
+            if (state.ordersStatusFilter !== 'all') {
+                list = list.filter(o => String(o.status || '').toLowerCase() === state.ordersStatusFilter);
+            }
+
+            const startOfDay = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
+            const endOfDay = d => { const x = new Date(d); x.setHours(23, 59, 59, 999); return x; };
+            const now = new Date();
+
+            if (state.ordersDateFilter !== 'all') {
+                let from = null, to = null;
+                if (state.ordersDateFilter === 'today') { from = startOfDay(now); to = endOfDay(now); }
+                else if (state.ordersDateFilter === 'yesterday') { const y = new Date(now); y.setDate(y.getDate() - 1); from = startOfDay(y); to = endOfDay(y); }
+                else if (state.ordersDateFilter === 'week') { const w = new Date(now); w.setDate(w.getDate() - 7); from = startOfDay(w); to = endOfDay(now); }
+                else if (state.ordersDateFilter === 'month') { const m = new Date(now); m.setDate(m.getDate() - 30); from = startOfDay(m); to = endOfDay(now); }
+                else if (state.ordersDateFilter === 'custom') {
+                    if (state.ordersDateFrom) from = startOfDay(new Date(state.ordersDateFrom));
+                    if (state.ordersDateTo) to = endOfDay(new Date(state.ordersDateTo));
+                }
+                if (from || to) {
+                    list = list.filter(o => {
+                        const d = new Date(o.createdAt || 0);
+                        if (from && d < from) return false;
+                        if (to && d > to) return false;
+                        return true;
+                    });
+                }
+            }
+
+            switch (state.ordersSort) {
+                case 'date-desc': list.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0)); break;
+                case 'date-asc': list.sort((a, b) => new Date(a.createdAt || 0) - new Date(b.createdAt || 0)); break;
+                case 'price-asc': list.sort((a, b) => Number(a.total || 0) - Number(b.total || 0)); break;
+                case 'price-desc': list.sort((a, b) => Number(b.total || 0) - Number(a.total || 0)); break;
+            }
+
+            if (summary) {
+                const revenue = list.filter(o => String(o.status).toLowerCase() !== 'cancelled').reduce((s, o) => s + Number(o.total || 0), 0);
+                const unsaved = Object.keys(state.pendingStatuses || {}).length;
+                summary.innerHTML = `
+                    <span><span class="summary-count">${list.length}</span> ${at('ofOrders', { n: allOrders.length })}</span>
+                    <span>${at('revenue')}: <span class="summary-revenue">${revenue.toLocaleString()} DA</span></span>
+                    ${unsaved > 0 ? `<span class="unsaved-flag">${unsaved} ${at('unsavedStatusChange')}</span>` : ''}
+                `;
+            }
+
+            if (list.length === 0) {
+                container.innerHTML = `<div class="empty-state"><i data-lucide="inbox"></i><p>${at('noOrdersMatch')}</p></div>`;
+                lucide.createIcons();
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="orders-grid">${list.map(o => renderOrderCard(o, products)).join('')}</div>
+                <div class="end-of-list">${at(list.length === 1 ? 'orderShown' : 'ordersShown', { n: list.length })}</div>`;
+            lucide.createIcons();
+        }
+
+        function renderOrderCard(o, products) {
+            let items = [];
+            if (Array.isArray(o.products)) items = o.products;
+            else if (typeof o.products === 'string' && o.products.trim().startsWith('[')) {
+                try { items = JSON.parse(o.products); } catch (e) { }
+            }
+            const imgs = items.map(it => {
+                const pid = it.productId || it.id;
+                const prod = products.find(p => String(p.id) === String(pid));
+                return prod && prod.image1 ? prod.image1 : '';
+            }).filter(Boolean);
+            const shown = imgs.slice(0, 3);
+            const more = Math.max(0, imgs.length - 3);
+
+            const bottlesHTML = items.map(it => {
+                let ids = it.bottlesIds;
+                if (typeof ids === 'string') { try { ids = JSON.parse(ids); } catch (_) { ids = ids.split(',').map(s => s.trim()).filter(Boolean); } }
+                if (!Array.isArray(ids) || ids.length === 0) return null;
+                const bottles = ids.map(bid => products.find(p => String(p.id) === String(bid))).filter(Boolean);
+                if (bottles.length === 0) return null;
+                return `<div class="order-bottles-section">
+                    <div class="order-bottles-title"><i data-lucide="package"></i> ${esc(it.name || '')} — ${bottles.length}</div>
+                    <div class="order-bottles-grid">${bottles.map(b => `
+                        <div class="order-bottle-item" title="${esc(b.name || '')}">
+                            <img src="${esc(b.image1 || ('https://picsum.photos/seed/' + b.id + '/100/100'))}" alt="">
+                            <div class="order-bottle-name">${esc(b.name || '')}</div>
+                        </div>`).join('')}</div>
+                </div>`;
+            }).filter(Boolean).join('');
+
+            const originalStatus = String(o.status || 'pending').toLowerCase();
+            const pendingStatus = state.pendingStatuses[o._row];
+            const currentStatus = pendingStatus || originalStatus;
+            const isPending = !!pendingStatus;
+            const statusOptions = ['pending', 'confirmed', 'ready_for_pickup', 'out_for_delivery', 'delivered', 'cancelled'];
+
+            return `
+                <div class="order-card ${isPending ? 'dirty' : ''}" data-order-row="${o._row}">
+                    <div class="order-card-photos" onclick="openOrderDetail(${o._row})" title="${at('viewFullOrder')}">
+                        ${shown.map(u => `<img src="${esc(u)}" alt="">`).join('')}
+                        ${more > 0 ? `<div class="more">+${more}</div>` : ''}
+                    </div>
+                    <div class="order-card-body" onclick="openOrderDetail(${o._row})">
+                        <div class="order-card-id">#${esc(String(o.id))}</div>
+                        <div class="order-card-name">${esc(o.fullName || '')}</div>
+                        <div class="order-card-meta">0${esc(o.phone || '')}${o.city ? ' · ' + esc(o.city) : ''}${o.wilaya ? ' · ' + esc(o.wilaya) : ''}</div>
+                        <div class="order-card-total">${Number(o.total || 0).toLocaleString()} DA</div>
+                    </div>
+                    ${bottlesHTML}
+                    <div class="order-card-actions">
+                        <select onchange="onOrderStatusChange(${o._row}, this.value)">
+                            ${statusOptions.map(s => `<option value="${s}" ${currentStatus === s ? 'selected' : ''}>${getStatusInfo(s).label}</option>`).join('')}
+                        </select>
+                        <button class="btn btn-primary btn-icon" ${isPending ? '' : 'disabled'} onclick="saveOrderStatus(${o._row})" title="${at('save')}">
+                            <i data-lucide="check"></i>
+                        </button>
+                        <button class="btn btn-secondary btn-icon" onclick="openEditOrder(${o._row})" title="${at('edit')}"><i data-lucide="pencil"></i></button>
+                        <button class="btn btn-secondary btn-icon" onclick="openOrderDetail(${o._row})" title="${at('viewFullOrder')}"><i data-lucide="eye"></i></button>
+                        <button class="btn btn-danger btn-icon" onclick="adminDeleteOrder(${o._row}, '${esc(String(o.id))}')" title="${at('delete')}"><i data-lucide="trash-2"></i></button>
+                    </div>
+                </div>`;
+        }
+
+        function onOrderStatusChange(row, newStatus) {
+            const order = (state.entities.orders || []).find(o => o._row === row);
+            if (!order) return;
+            const original = String(order.status || 'pending').toLowerCase();
+            if (newStatus === original) delete state.pendingStatuses[row];
+            else state.pendingStatuses[row] = newStatus;
+
+            const card = document.querySelector(`.order-card[data-order-row="${row}"]`);
+            if (card) {
+                const has = !!state.pendingStatuses[row];
+                card.classList.toggle('dirty', has);
+                const btn = card.querySelector('.order-card-actions .btn-primary');
+                if (btn) btn.disabled = !has;
+            }
+            renderOrdersGrid();
+        }
+
+        async function saveOrderStatus(row) {
+            const ns = state.pendingStatuses[row];
+            if (!ns) return;
+            try {
+                await apiPost('update', { entity: 'orders', _row: row, data: JSON.stringify({ status: ns }) });
+                const order = (state.entities.orders || []).find(o => o._row === row);
+                if (order) order.status = ns;
+                delete state.pendingStatuses[row];
+                showToast(at('updated'), 'success');
+                renderOrdersGrid();
+            } catch (e) { showToast(at('saveFailed') + ': ' + e.message, 'error'); }
+        }
+
+        function adminDeleteOrder(row, id) {
+            showAdminConfirm(at('confirmDelete'), at('deleteItemConfirm', { name: '#' + id }), async () => {
+                try {
+                    await apiPost('delete', { entity: 'orders', _row: row });
+                    state.entities.orders = (state.entities.orders || []).filter(o => o._row !== row);
+                    delete state.pendingStatuses[row];
+                    invalidateEntity('orders');
+                    showToast(at('orderDeleted'), 'success');
+                    renderOrdersGrid();
+                } catch (e) { showToast(at('deleteFailed') + ': ' + e.message, 'error'); }
+            });
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // CLIENTS — LIST VIEW + QR SCANNER
+        // ═══════════════════════════════════════════════════════════
+        const clientsView = {
+            search: '',
+            filter: 'all',
+            sort: 'date-desc',
+            _cache: []
+        };
+
+        async function renderClientsView() {
+            const c = document.getElementById('content');
+            c.innerHTML = '<div class="loader"></div>';
+
+            let stats = { total: 0, eligible: 0, partial: 0 };
+            let downloads = 0;
+            let clients = [];
+
+            try { const s = await apiGet('getClientStats'); if (s && !s.error) stats = s; }
+            catch (e) { console.warn('[clients] stats failed:', e.message); }
+
+            try { const d = await apiGet('getDownloadCount'); if (d && !d.error) downloads = Number(d.count) || 0; }
+            catch (e) { console.warn('[clients] downloads count failed:', e.message); }
+
+            try { const cl = await apiGet('listClients'); if (cl && !cl.error) clients = cl.clients || []; }
+            catch (e) { console.warn('[clients] listClients failed:', e.message); }
+
+            if (!isAuthenticated()) return;
+            clientsView._cache = clients;
+
+            document.getElementById('topbarActions').innerHTML = `
+                <button class="btn btn-primary" onclick="openScannerModal()">
+                    <i data-lucide="scan-line"></i> ${at('scanQR') || 'Scan QR'}
+                </button>`;
+            lucide.createIcons();
+
+            c.innerHTML = `
+                <div class="stats-grid">
+                    <div class="stat-card accent">
+                        <div class="stat-label">${at('clients') || 'Clients'}</div>
+                        <div class="stat-value">${stats.total || 0}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">${at('statusConfirmed') || 'Eligible'}</div>
+                        <div class="stat-value">${stats.eligible || 0}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">${at('pending') || 'In progress'}</div>
+                        <div class="stat-value">${stats.partial || 0}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">${at('downloadCount') || 'APK Downloads'}</div>
+                        <div class="stat-value" id="downloadsCountValue">${downloads}</div>
+                    </div>
+                </div>
+
+                <div class="toolbar" style="flex-wrap:wrap;gap:8px;">
+                    <input type="text" id="clientsSearch" placeholder="${at('search') || 'Search'}..."
+                           value="${esc(clientsView.search)}"
+                           oninput="onClientsSearch(this.value)"
+                           style="flex:1;min-width:180px;">
+                    <select id="clientsFilter" onchange="onClientsFilter(this.value)">
+                        <option value="all" ${clientsView.filter === 'all' ? 'selected' : ''}>${at('allClients') || 'All clients'}</option>
+                        <option value="empty" ${clientsView.filter === 'empty' ? 'selected' : ''}>0/6</option>
+                        <option value="partial" ${clientsView.filter === 'partial' ? 'selected' : ''}>1–5/6</option>
+                        <option value="complete" ${clientsView.filter === 'complete' ? 'selected' : ''}>6/6 ${at('statusConfirmed') || 'Eligible'}</option>
+                    </select>
+                    <select id="clientsSort" onchange="onClientsSort(this.value)">
+                        <option value="date-desc" ${clientsView.sort === 'date-desc' ? 'selected' : ''}>${at('newestFirst') || 'Newest first'}</option>
+                        <option value="date-asc" ${clientsView.sort === 'date-asc' ? 'selected' : ''}>${at('oldestFirst') || 'Oldest first'}</option>
+                        <option value="progress-desc" ${clientsView.sort === 'progress-desc' ? 'selected' : ''}>${at('progressHigh') || 'Progress ↓'}</option>
+                        <option value="progress-asc" ${clientsView.sort === 'progress-asc' ? 'selected' : ''}>${at('progressLow') || 'Progress ↑'}</option>
+                    </select>
+                    <button class="btn btn-secondary" onclick="reloadClientsView()">
+                        <i data-lucide="refresh-cw"></i> ${at('refresh') || 'Refresh'}
+                    </button>
+                </div>
+
+                <h2 style="font-size:0.95rem;font-weight:700;margin:20px 0 12px;">
+                    ${at('clients') || 'Clients'} (<span id="clientsFilteredCount">0</span>)
+                </h2>
+                <div class="data-list" id="clientsListContainer"></div>
+            `;
+
+            renderClientsList();
+            lucide.createIcons();
+        }
+
+        function renderClientsList() {
+            const clients = clientsView._cache || [];
+            const q = clientsView.search.toLowerCase().trim();
+            const filter = clientsView.filter;
+            const sort = clientsView.sort;
+
+            let filtered = clients.slice();
+
+            if (q) {
+                filtered = filtered.filter(c => {
+                    return String(c.uniqueId || '').toLowerCase().includes(q) ||
+                        String(c.phone || '').toLowerCase().includes(q);
+                });
+            }
+
+            if (filter !== 'all') {
+                filtered = filtered.filter(c => {
+                    const ext = ['ext1', 'ext2', 'ext3', 'ext4', 'ext5', 'ext6'].map(k => Number(c[k] || 0));
+                    const filled = ext.filter(v => v > 0).length;
+                    if (filter === 'empty') return filled === 0;
+                    if (filter === 'partial') return filled > 0 && filled < 6;
+                    if (filter === 'complete') return filled === 6;
+                    return true;
+                });
+            }
+
+            filtered.sort((a, b) => {
+                const filledA = ['ext1', 'ext2', 'ext3', 'ext4', 'ext5', 'ext6'].filter(k => Number(a[k] || 0) > 0).length;
+                const filledB = ['ext1', 'ext2', 'ext3', 'ext4', 'ext5', 'ext6'].filter(k => Number(b[k] || 0) > 0).length;
+                if (sort === 'date-desc') return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
+                if (sort === 'date-asc') return new Date(a.createdAt || 0) - new Date(b.createdAt || 0);
+                if (sort === 'progress-desc') return filledB - filledA;
+                if (sort === 'progress-asc') return filledA - filledB;
+                return 0;
+            });
+
+            const countEl = document.getElementById('clientsFilteredCount');
+            if (countEl) countEl.textContent = filtered.length;
+
+            const container = document.getElementById('clientsListContainer');
+            if (!container) return;
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="empty-state"><i data-lucide="users"></i><p>${at('noClientsMatch') || 'No clients match'}</p></div>`;
+                lucide.createIcons();
+                return;
+            }
+
+            container.innerHTML = filtered.map(cli => {
+                const ext = ['ext1', 'ext2', 'ext3', 'ext4', 'ext5', 'ext6'].map(k => Number(cli[k] || 0));
+                const filled = ext.filter(v => v > 0).length;
+                const extChips = ext.map(v => v > 0
+                    ? `<span style="display:inline-block;padding:1px 6px;border-radius:8px;background:var(--accent-light);color:var(--accent-dark);font-size:0.7rem;font-weight:700;margin-inline-end:3px;">${v}</span>`
+                    : '').join('');
+                return `
+                    <div class="data-row">
+                        <div class="row-thumb"><i data-lucide="user"></i></div>
+                        <div class="row-main">
+                            <div class="row-title">${esc(cli.uniqueId || '')}</div>
+                            <div class="row-sub">
+                                <span style="font-weight:700;color:${filled === 6 ? 'var(--success)' : 'var(--text-secondary)'};">${filled}/6</span>
+                                ${extChips || `<span style="color:var(--text-muted);font-size:0.72rem;">—</span>`}
+                            </div>
+                        </div>
+                        <button class="btn btn-danger btn-sm" onclick="resetClientById('${esc(cli.uniqueId || '')}')">
+                            <i data-lucide="rotate-ccw"></i> ${at('resetClient') || 'Reset'}
+                        </button>
+                    </div>`;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function onClientsSearch(v) { clientsView.search = v; renderClientsList(); }
+        function onClientsFilter(v) { clientsView.filter = v; renderClientsList(); }
+        function onClientsSort(v) { clientsView.sort = v; renderClientsList(); }
+
+        async function reloadClientsView() {
+            clientsView._cache = [];
+            await renderClientsView();
+            showToast(at('reloaded') || 'Reloaded', 'success');
+        }
+
+        async function resetClientById(uniqueId) {
+            showAdminConfirm(
+                at('resetClient') || 'Reset client',
+                (at('resetClientConfirm') || 'Clear all 6 scores for this client?') + ' — ' + uniqueId,
+                async () => {
+                    try {
+                        const res = await apiPost('resetClient', { uniqueId });
+                        if (res && res.error) throw new Error(res.error);
+                        showToast(at('resetDone') || 'Client reset', 'success');
+                        renderClientsView();
+                    } catch (e) {
+                        showToast(e.message || 'Reset failed', 'error');
+                    }
+                }
+            );
+        }
+
+        let qrScannerInstance = null;
+        let scannedClientUniqueId = null;
+        let scannedClientData = null;
+        let pickedQRPrices = [];
+
+        const QR_PRICES = (typeof CARTE_PRICES !== 'undefined') ? CARTE_PRICES : [
+            200, 300, 400, 500, 600, 700, 800, 900, 1000, 1100, 1200, 1300, 1400, 1500,
+            1600, 1700, 1800, 1900, 2000, 2200, 2400, 2600, 2800, 3000, 3200, 3400,
+            3600, 3800, 4000, 4250, 4500, 4750, 5000, 5250, 5500, 5750, 6000, 6300,
+            6600, 7000, 7500, 8000, 8500, 9000, 9500, 10000, 10500, 11000, 11200
+        ];
+
+        async function openScannerModal() {
+            const existing = document.getElementById('qrScanModal');
+            if (existing) existing.remove();
+
+            scannedClientUniqueId = null;
+            scannedClientData = null;
+            pickedQRPrices = [];
+
+            const modal = document.createElement('div');
+            modal.id = 'qrScanModal';
+            modal.className = 'modal-overlay open';
+            modal.style.cssText = 'z-index:600;display:flex;';
+            modal.innerHTML = `
+                <div class="modal" style="max-width:620px;">
+                    <div class="modal-header">
+                        <h2>${at('scanClient') || 'Scan client card'}</h2>
+                        <button type="button" data-qr-action="close" aria-label="Close"><i data-lucide="x"></i></button>
+                    </div>
+                    <div class="modal-body">
+                        <div id="qrReader" style="width:100%;border-radius:8px;overflow:hidden;min-height:260px;background:var(--bg);"></div>
+                        <div id="qrScanResult" style="display:none;margin-top:16px;">
+                            <div style="background:var(--bg-hover);padding:12px;border-radius:8px;margin-bottom:14px;">
+                                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+                                    <div style="min-width:0;flex:1;">
+                                        <div style="font-size:0.7rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em;">
+                                            ${at('clientScanned') || 'Client'}
+                                        </div>
+                                        <div id="qrScannedId" style="font-family:monospace;font-size:0.75rem;color:var(--text);margin-top:2px;word-break:break-all;"></div>
+                                    </div>
+                                    <div style="text-align:end;flex-shrink:0;">
+                                        <div style="font-size:0.7rem;color:var(--text-muted);">${at('progression') || 'Progress'}</div>
+                                        <div id="qrClientProgress" style="font-size:1.2rem;font-weight:800;color:var(--accent);line-height:1.1;margin-top:2px;">0/6</div>
+                                    </div>
+                                </div>
+                                <div id="qrClientCircles" style="display:flex;gap:6px;justify-content:center;margin-top:12px;"></div>
+                            </div>
+
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                                <label style="font-size:0.78rem;font-weight:600;">${at('pickPrice') || 'Select prices for this visit'}</label>
+                                <span style="font-size:0.75rem;color:var(--text-secondary);">
+                                    <strong id="qrPickedCount" style="color:var(--text);">0</strong>
+                                    / <span id="qrPickedMax">6</span>
+                                </span>
+                            </div>
+
+                            <div id="qrPriceGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:6px;max-height:230px;overflow-y:auto;padding:8px;background:var(--bg-hover);border-radius:8px;border:1px solid var(--border-light);">
+                                ${QR_PRICES.map(p => `
+                                    <button type="button" class="qr-price-btn"
+                                            data-qr-action="toggle-price"
+                                            data-price="${p}"
+                                            style="padding:8px 4px;border:1px solid var(--border);border-radius:8px;background:var(--bg-card);color:var(--text);font-weight:600;font-size:0.78rem;cursor:pointer;transition:all 0.15s;">${p}</button>
+                                `).join('')}
+                            </div>
+
+                            <div style="margin-top:10px;display:flex;gap:6px;">
+                                <input type="number" id="qrCustomPrice" placeholder="${at('customPrice') || 'Custom'}" min="1" step="50"
+                                    style="flex:1;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:0.95rem;">
+                                <button type="button" class="btn btn-secondary" data-qr-action="add-custom" style="padding:0 16px;">
+                                    <i data-lucide="plus"></i>
+                                </button>
+                            </div>
+
+                            <div style="margin-top:10px;padding:10px 12px;background:var(--bg-hover);border-radius:8px;font-size:0.8rem;">
+                                <div style="font-weight:600;margin-bottom:4px;color:var(--text-secondary);">
+                                    ${at('selected') || 'Selected'}:
+                                </div>
+                                <div id="qrPickedList" style="color:var(--text);font-family:monospace;font-size:0.78rem;">—</div>
+                            </div>
+
+                            <div id="qrScoreError" style="display:none;color:var(--danger);font-size:0.78rem;margin-top:8px;line-height:1.4;"></div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-qr-action="close">${at('cancel') || 'Cancel'}</button>
+                        <button type="button" class="btn btn-primary" id="qrSaveBtn" data-qr-action="save" disabled>
+                            <i data-lucide="check"></i> <span>${at('saveScore') || 'Save'}</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            document.body.appendChild(modal);
+            lucide.createIcons();
+
+            modal.addEventListener('click', handleQrModalClick);
+            setTimeout(startQrScanner, 250);
+        }
+
+        function handleQrModalClick(e) {
+            const target = e.target.closest('[data-qr-action]');
+            if (!target) return;
+
+            e.preventDefault();
+            e.stopPropagation();
+
+            const action = target.dataset.qrAction;
+
+            if (action === 'close') {
+                closeScannerModal();
+            } else if (action === 'save') {
+                saveScannedScore();
+            } else if (action === 'add-custom') {
+                const input = document.getElementById('qrCustomPrice');
+                const val = Number(input ? input.value : 0);
+                if (!isFinite(val) || val <= 0) { showQrError('Please enter a valid amount'); return; }
+                addPickedPrice(val);
+                if (input) input.value = '';
+            } else if (action === 'toggle-price') {
+                const price = Number(target.dataset.price);
+                addPickedPrice(price);
+            } else if (action === 'remove-picked') {
+                const idx = Number(target.dataset.idx);
+                removePickedPriceAt(idx);
+            }
+        }
+
+        function addPickedPrice(price) {
+            const filled = scannedClientData ? (scannedClientData.filled || 0) : 0;
+            const maxAllowed = 6 - filled;
+            if (maxAllowed <= 0) {
+                showQrError(at('all6Filled') || 'Client has all 6 slots filled');
+                return;
+            }
+            if (pickedQRPrices.length >= maxAllowed) {
+                showQrError(`Only ${maxAllowed} slot${maxAllowed > 1 ? 's' : ''} remaining for this client`);
+                return;
+            }
+            pickedQRPrices.push(price);
+            updatePickedUI();
+            clearQrError();
+        }
+
+        function removePickedPriceAt(idx) {
+            if (idx < 0 || idx >= pickedQRPrices.length) return;
+            pickedQRPrices.splice(idx, 1);
+            updatePickedUI();
+            clearQrError();
+        }
+
+        function styleQrPriceBtn(btn) {
+            const price = Number(btn.dataset.price);
+            const count = pickedQRPrices.filter(p => p === price).length;
+            const original = btn.dataset.price;
+            if (count > 0) {
+                btn.style.background = 'var(--accent)';
+                btn.style.color = '#141414';
+                btn.style.borderColor = 'var(--accent)';
+                btn.textContent = count > 1 ? `${original} ×${count}` : original;
+            } else {
+                btn.style.background = 'var(--bg-card)';
+                btn.style.color = 'var(--text)';
+                btn.style.borderColor = 'var(--border)';
+                btn.textContent = original;
+            }
+        }
+
+        function updatePickedUI() {
+            const filled = scannedClientData ? (scannedClientData.filled || 0) : 0;
+            const max = Math.max(0, 6 - filled);
+            const count = pickedQRPrices.length;
+
+            document.querySelectorAll('.qr-price-btn').forEach(btn => styleQrPriceBtn(btn));
+
+            const countEl = document.getElementById('qrPickedCount');
+            const maxEl = document.getElementById('qrPickedMax');
+            if (countEl) countEl.textContent = count;
+            if (maxEl) maxEl.textContent = max;
+
+            const listEl = document.getElementById('qrPickedList');
+            if (listEl) {
+                if (pickedQRPrices.length === 0) {
+                    listEl.innerHTML = '—';
+                    listEl.style.color = 'var(--text-muted)';
+                } else {
+                    listEl.innerHTML = pickedQRPrices.map((p, i) =>
+                        `<span style="display:inline-flex;align-items:center;gap:4px;background:var(--bg-card);border:1px solid var(--border);border-radius:6px;padding:2px 6px;margin:2px;font-family:monospace;font-size:0.75rem;">
+                    ${p} DA
+                    <button type="button" data-qr-action="remove-picked" data-idx="${i}"
+                        style="background:none;border:none;color:var(--danger);cursor:pointer;padding:0;line-height:1;font-weight:700;font-size:0.9rem;">×</button>
+                </span>`
+                    ).join('');
+                    listEl.style.color = 'var(--text)';
+                }
+            }
+
+            const saveBtn = document.getElementById('qrSaveBtn');
+            if (saveBtn) saveBtn.disabled = count === 0;
+        }
+
+        function renderScannedClientCircles() {
+            const container = document.getElementById('qrClientCircles');
+            if (!container) return;
+
+            const ext = scannedClientData ? (scannedClientData.ext || [0, 0, 0, 0, 0, 0]) : [0, 0, 0, 0, 0, 0];
+            const filled = scannedClientData ? (scannedClientData.filled || 0) : 0;
+
+            const progressEl = document.getElementById('qrClientProgress');
+            if (progressEl) progressEl.textContent = `${filled}/6`;
+
+            container.innerHTML = ext.map((v, i) => {
+                const on = v > 0;
+                return `<div style="
+                    flex:1;
+                    aspect-ratio:1;
+                    max-width:36px;
+                    border-radius:50%;
+                    border:2px solid ${on ? 'var(--accent)' : 'var(--border)'};
+                    background:${on ? 'var(--accent-light)' : 'var(--bg)'};
+                    color:${on ? 'var(--accent-dark)' : 'var(--text-muted)'};
+                    display:flex;align-items:center;justify-content:center;
+                    font-size:0.65rem;font-weight:800;
+                ">${on ? v : (i + 1)}</div>`;
+            }).join('');
+        }
+
+        function startQrScanner() {
+            const readerEl = document.getElementById('qrReader');
+            if (!readerEl) return;
+
+            if (typeof Html5Qrcode === 'undefined') {
+                readerEl.innerHTML = `<div style="padding:24px;text-align:center;color:var(--danger);font-size:0.82rem;">
+                    QR scanner library not loaded.<br>
+                    <small>Add the html5-qrcode script in &lt;head&gt;</small>
+                </div>`;
+                return;
+            }
+
+            try {
+                qrScannerInstance = new Html5Qrcode('qrReader');
+                qrScannerInstance.start(
+                    { facingMode: 'environment' },
+                    { fps: 10, qrbox: { width: 250, height: 250 } },
+                    onQrScanned,
+                    () => { }
+                ).catch(err => {
+                    console.error('Camera start failed', err);
+                    readerEl.innerHTML = `<div style="padding:24px;text-align:center;color:var(--text-secondary);font-size:0.82rem;">
+                        ${at('noCamera') || 'Camera not available'}.<br>
+                        <small style="color:var(--text-muted);">${err && err.message ? err.message : ''}</small>
+                    </div>`;
+                });
+            } catch (e) {
+                console.error(e);
+                readerEl.innerHTML = `<div style="padding:24px;text-align:center;color:var(--danger);font-size:0.82rem;">
+                    Scanner error: ${e.message || ''}
+                </div>`;
+            }
+        }
+
+        function stopQrScanner() {
+            if (!qrScannerInstance) return;
+            const inst = qrScannerInstance;
+            qrScannerInstance = null;
+            try {
+                inst.stop().then(() => { try { inst.clear(); } catch (_) { } }).catch(() => { });
+            } catch (_) { }
+        }
+
+        async function onQrScanned(decodedText) {
+            if (scannedClientUniqueId) return;
+            scannedClientUniqueId = decodedText;
+
+            stopQrScanner();
+
+            const resultEl = document.getElementById('qrScanResult');
+            if (resultEl) resultEl.style.display = 'block';
+
+            const idEl = document.getElementById('qrScannedId');
+            if (idEl) idEl.textContent = decodedText;
+
+            const readerEl = document.getElementById('qrReader');
+            if (readerEl) {
+                readerEl.style.minHeight = '60px';
+                readerEl.innerHTML = `<div style="padding:16px;text-align:center;color:var(--success);font-weight:700;font-size:0.9rem;">
+                    <i data-lucide="check-circle" style="width:22px;height:22px;vertical-align:middle;"></i>
+                    ${at('qrScanned') || 'QR scanned'}
+                </div>`;
+                lucide.createIcons();
+            }
+
+            try {
+                const res = await fetch(`${API_URL}?action=getClient&uniqueId=${encodeURIComponent(decodedText)}&_t=${Date.now()}`);
+                const data = await res.json();
+
+                if (data.error) {
+                    showQrError((at('clientNotFound') || 'Client not found') + ': ' + data.error);
+                    renderScannedClientCircles();
+                    return;
+                }
+
+                scannedClientData = {
+                    ext: data.ext || [0, 0, 0, 0, 0, 0],
+                    filled: data.filled || 0,
+                    eligible: data.eligible || false,
+                    bonus: data.bonus || 0
+                };
+
+                renderScannedClientCircles();
+                updatePickedUI();
+
+                if (scannedClientData.filled >= 6) {
+                    showQrError(at('all6Filled') || 'Client already has 6/6 — cannot add more');
+                }
+            } catch (e) {
+                console.error('Client lookup failed', e);
+                showQrError('Could not load client data — check your connection');
+            }
+        }
+
+        function showQrError(msg) {
+            const el = document.getElementById('qrScoreError');
+            if (el) { el.textContent = msg; el.style.display = 'block'; }
+        }
+        function clearQrError() {
+            const el = document.getElementById('qrScoreError');
+            if (el) el.style.display = 'none';
+        }
+
+        async function saveScannedScore() {
+            if (!scannedClientUniqueId) {
+                showQrError('No client scanned');
+                return;
+            }
+            if (pickedQRPrices.length === 0) {
+                showQrError('Pick at least one price');
+                return;
+            }
+
+            const saveBtn = document.getElementById('qrSaveBtn');
+            const originalHTML = saveBtn ? saveBtn.innerHTML : '';
+            if (saveBtn) {
+                saveBtn.disabled = true;
+                saveBtn.innerHTML = '<div class="loader" style="width:16px;height:16px;border-width:2px;margin:0;"></div>';
+            }
+
+            clearQrError();
+
+            let added = 0;
+            let lastError = '';
+
+            for (const price of pickedQRPrices) {
+                try {
+                    const res = await apiPost('appendClientExt', {
+                        uniqueId: scannedClientUniqueId,
+                        value: price
+                    });
+
+                    if (res && res.error) {
+                        if (res.error.indexOf('already filled') !== -1 || res.error.indexOf('All 6') !== -1) {
+                            lastError = at('all6Filled') || 'Client has all 6 slots filled';
+                            break;
+                        }
+                        lastError = res.error;
+                        break;
+                    }
+                    added++;
+                } catch (e) {
+                    console.error('Append failed for', price, e);
+                    lastError = e.message || 'Network error';
+                    break;
+                }
+            }
+
+            if (saveBtn) {
+                saveBtn.disabled = false;
+                saveBtn.innerHTML = originalHTML;
+                lucide.createIcons();
+            }
+
+            if (added > 0) {
+                showToast(`✓ ${added} price${added > 1 ? 's' : ''} added`, 'success');
+                closeScannerModal();
+                if (state.route === 'clients') renderClientsView();
+            } else {
+                showQrError(lastError || 'Failed to save');
+            }
+        }
+
+        function closeScannerModal() {
+            stopQrScanner();
+            const modal = document.getElementById('qrScanModal');
+            if (modal) modal.remove();
+            scannedClientUniqueId = null;
+            scannedClientData = null;
+            pickedQRPrices = [];
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // ORDER DETAIL MODAL
+        // ═══════════════════════════════════════════════════════════
+        function openOrderDetail(row) {
+            const o = (state.entities.orders || []).find(x => x._row === row);
+            if (!o) return;
+            const products = state.entities.products || [];
+            let items = [];
+            if (Array.isArray(o.products)) items = o.products;
+            else if (typeof o.products === 'string' && o.products.trim().startsWith('[')) {
+                try { items = JSON.parse(o.products); } catch (e) { }
+            }
+            const addr = [o.deliveryAddress, o.city, o.wilaya].filter(Boolean).join(', ');
+            const dt = new Date(o.createdAt || 0);
+            const dateStr = isFinite(dt.getTime()) ? dt.toLocaleString() : '—';
+
+            const itemsHTML = items.map(it => {
+                const pid = it.productId || it.id;
+                const prod = products.find(p => String(p.id) === String(pid));
+                const img = (prod && prod.image1) || ('https://picsum.photos/seed/' + pid + '/100/100');
+                const qty = Number(it.qty) || 1;
+                const price = Number(it.price) || 0;
+                const meta = [`${at('qty')}: ${qty}`];
+                if (it.volume) meta.push(`${at('volume')}: ${esc(it.volume)}`);
+                if (it.type) meta.push(`${at('type')}: ${esc(it.type)}`);
+                return `<div class="order-detail-item">
+                    <img src="${esc(img)}" alt="">
+                    <div class="order-detail-item-info">
+                        <div class="order-detail-item-name">${esc(it.name || '')}</div>
+                        <div class="order-detail-item-meta">${meta.join(' · ')}</div>
+                    </div>
+                    <div class="order-detail-item-price">${(price * qty).toLocaleString()} DA</div>
+                </div>`;
+            }).join('');
+
+            document.getElementById('orderDetailTitle').textContent = at('orderDetails') + ' #' + o.id;
+            document.getElementById('orderDetailBody').innerHTML = `
+                <div class="order-detail-section">
+                    <div class="order-detail-section-title">${at('orderInfo')}</div>
+                    <div class="order-detail-rows">
+                        <div class="order-detail-info-row"><strong>${at('id')}</strong><span>#${esc(String(o.id))}</span></div>
+                        <div class="order-detail-info-row"><strong>${at('sortOrder')}</strong><span>${esc(dateStr)}</span></div>
+                        <div class="order-detail-info-row"><strong>${at('status')}</strong><span>${esc(getStatusInfo(o.status).label)}</span></div>
+                        <div class="order-detail-info-row"><strong>${at('customer')}</strong><span>${esc(o.fullName || '')}</span></div>
+                        <div class="order-detail-info-row"><strong>${at('phone')}</strong><span>0${esc(o.phone || '')}</span></div>
+                        <div class="order-detail-info-row"><strong>${at('delivery')}</strong><span>${esc(fulfillmentLabel(o))}</span></div>
+                        <div class="order-detail-info-row"><strong>${at('paymentMethod')}</strong><span>${esc(paymentLabel(o.paymentMethod))}</span></div>
+                        ${o.paymentReference ? `<div class="order-detail-info-row"><strong>${at('paymentReference')}</strong><span>${esc(o.paymentReference)}</span></div>` : ''}
+                        ${o.fulfillmentMethod === 'pickup' || o.deliveryMethod === 'pickup' ? `
+                            <div class="order-detail-info-row"><strong>${at('branchName')}</strong><span>${esc(o.branchName || o.branchId || '—')}</span></div>
+                            <div class="order-detail-info-row"><strong>${at('pickupDate')}</strong><span>${esc(normalizePickupDate(o.pickupDate) || '—')} ${esc(normalizePickupTime(o.pickupTime) || '')}</span></div>
+                        ` : ''}
+                        ${o.receiptUrl ? `<div class="order-detail-info-row"><strong>${at('receipt')}</strong><span><a href="${esc(o.receiptUrl)}" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:underline;">${at('viewReceipt')}</a></span></div>` : ''}
+                        ${addr ? `<div class="order-detail-info-row"><strong>${at('address')}</strong><span>${esc(addr)}</span></div>` : ''}
+                        ${o.notes ? `<div class="order-detail-info-row"><strong>${at('orderNotes')}</strong><span>${esc(o.notes)}</span></div>` : ''}
+                    </div>
+                </div>
+                <div class="order-detail-section">
+                    <div class="order-detail-section-title">${at('items')} (${items.length})</div>
+                    <div class="order-detail-items">${itemsHTML}</div>
+                    ${o.receiptUrl ? `<div style="margin-top:12px;"><img src="${esc(o.receiptUrl)}" alt="receipt" style="max-width:260px;border-radius:8px;border:1px solid var(--border);"></div>` : ''}
+                    <div class="order-detail-total"><strong>${at('total')}</strong><strong>${Number(o.total || 0).toLocaleString()} DA</strong></div>
+                </div>`;
+            document.getElementById('orderDetailOverlay').classList.add('open');
+            document.body.style.overflow = 'hidden';
+            lucide.createIcons();
+        }
+        function closeOrderDetail() {
+            document.getElementById('orderDetailOverlay').classList.remove('open');
+            document.body.style.overflow = '';
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // EDIT ORDER MODAL
+        // ═══════════════════════════════════════════════════════════
+        let editingOrderRow = null;
+        function openEditOrder(row) {
+            const o = (state.entities.orders || []).find(x => x._row === row);
+            if (!o) return;
+            editingOrderRow = row;
+            document.getElementById('editOrderTitle').textContent = at('editOrder') + ' #' + o.id;
+            document.getElementById('eo_name').value = o.fullName || '';
+            document.getElementById('eo_phone').value = o.phone || '';
+            document.getElementById('eo_wilaya').value = o.wilaya || '';
+            document.getElementById('eo_city').value = o.city || '';
+            document.getElementById('eo_address').value = o.deliveryAddress || '';
+            document.getElementById('eo_notes').value = o.notes || '';
+            document.getElementById('eo_error').style.display = 'none';
+            document.getElementById('editOrderOverlay').classList.add('open');
+            document.body.style.overflow = 'hidden';
+            lucide.createIcons();
+        }
+        function closeEditOrder() {
+            document.getElementById('editOrderOverlay').classList.remove('open');
+            document.body.style.overflow = '';
+            editingOrderRow = null;
+        }
+        async function saveEditOrder() {
+            if (!editingOrderRow) return;
+            const err = document.getElementById('eo_error');
+            err.style.display = 'none';
+            const data = {
+                fullName: document.getElementById('eo_name').value.trim(),
+                phone: document.getElementById('eo_phone').value.trim(),
+                wilaya: document.getElementById('eo_wilaya').value.trim(),
+                city: document.getElementById('eo_city').value.trim(),
+                deliveryAddress: document.getElementById('eo_address').value.trim(),
+                notes: document.getElementById('eo_notes').value.trim()
+            };
+            if (!data.fullName) { err.textContent = at('customer') + ' required'; err.style.display = 'block'; return; }
+            if (!data.phone) { err.textContent = at('phone') + ' required'; err.style.display = 'block'; return; }
+            try {
+                await apiPost('update', { entity: 'orders', _row: editingOrderRow, data: JSON.stringify(data) });
+                showToast(at('orderUpdated'), 'success');
+                closeEditOrder();
+                await loadEntity('orders', true);
+                renderOrdersView();
+            } catch (e) { err.textContent = e.message; err.style.display = 'block'; }
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // CONFIRM
+        // ═══════════════════════════════════════════════════════════
+        let adminConfirmCallback = null;
+        function showAdminConfirm(title, msg, cb) {
+            adminConfirmCallback = cb;
+
+            const t = document.getElementById('confirmTitle');
+            const m = document.getElementById('confirmMessage');
+            const c = document.getElementById('confirmCancel');
+            const o = document.getElementById('confirmOk');
+            const overlay = document.getElementById('confirmOverlay');
+
+            if (!overlay) return;
+
+            if (t) t.textContent = title;
+            if (m) m.textContent = msg;
+            if (c) c.textContent = at('cancel');
+            if (o) {
+                o.textContent = at('confirm');
+                o.onclick = () => {
+                    overlay.classList.remove('open');
+                    if (adminConfirmCallback) { adminConfirmCallback(); adminConfirmCallback = null; }
+                };
+            }
+
+            overlay.classList.add('open');
+        }
+        function closeConfirm() {
+            adminConfirmCallback = null;
+            document.getElementById('confirmOverlay').classList.remove('open');
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // INIT
+        // ═══════════════════════════════════════════════════════════
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.nav-item[data-route]').forEach(btn => {
+                btn.addEventListener('click', () => navigate(btn.dataset.route));
+            });
+            lucide.createIcons();
+            setAdminLang(adminLang);
+
+            if (isAuthenticated()) {
+                hideLogin();
+                navigate(state.route || 'orders');
+            } else {
+                showLogin();
+            }
+        });
+    </script>
+</body>
+
+</html>
