@@ -4,21 +4,6 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <link rel="manifest" href="manifest.json">
-    <!-- iOS Support -->
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="apple-mobile-web-app-title" content="DMB Agent">
-    <link rel="apple-touch-icon" sizes="180x180" href="pwa-icons/apple-touch-icon.png">
-
-    <!-- Windows -->
-    <meta name="msapplication-TileImage" content="pwa-icons/icon-144x144.png">
-
-    <!-- Standard Favicon -->
-    <link rel="icon" type="image/png" sizes="32x32" href="pwa-icons/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="96x96" href="pwa-icons/icon-96x96.png">
-
     <title>DMB Agent</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
@@ -1539,7 +1524,7 @@
         // STATE
         // ═══════════════════════════════════════════════════════════
         const state = {
-            route: 'orders',
+            route: 'clients',
             entities: {},
             loading: {},
             ordersSearch: '',
@@ -1662,6 +1647,7 @@
         // AUTH UI & ROUTING
         // ═══════════════════════════════════════════════════════════
         function showLogin() {
+            stopQrScanner();
             document.getElementById('loginOverlay').classList.remove('hidden');
             document.getElementById('mainLayout').style.display = 'none';
             setTimeout(() => { const pw = document.getElementById('loginPassword'); if (pw) pw.focus(); }, 100);
@@ -1690,7 +1676,7 @@
                 setToken(data.token);
                 document.getElementById('loginPassword').value = '';
                 hideLogin();
-                navigate(state.route || 'orders');
+                openScannerModalImmediately();
                 showToast(at('welcomeBack'), 'success');
             } catch (e) {
                 err.textContent = e.message;
@@ -1712,10 +1698,10 @@
         }
 
         function renderRoute() {
-            const route = state.route || 'orders';
+            const route = state.route || 'clients';
             document.getElementById('pageTitle').textContent = at(route);
-            if (route === 'clients') renderClientsView();
-            else renderOrdersView();
+            if (route === 'orders') renderOrdersView();
+            else renderClientsView();
         }
 
         function setAdminLang(l) {
@@ -2100,49 +2086,32 @@
             _cache: []
         };
 
-        async function renderClientsView() {
-            const c = document.getElementById('content');
-            c.innerHTML = '<div class="loader"></div>';
-
-            let stats = { total: 0, eligible: 0, partial: 0 };
-            let downloads = 0;
-            let clients = [];
-
-            try { const s = await apiGet('getClientStats'); if (s && !s.error) stats = s; }
-            catch (e) { console.warn('[clients] stats failed:', e.message); }
-
-            try { const d = await apiGet('getDownloadCount'); if (d && !d.error) downloads = Number(d.count) || 0; }
-            catch (e) { console.warn('[clients] downloads count failed:', e.message); }
-
-            try { const cl = await apiGet('listClients'); if (cl && !cl.error) clients = cl.clients || []; }
-            catch (e) { console.warn('[clients] listClients failed:', e.message); }
-
-            if (!isAuthenticated()) return;
-            clientsView._cache = clients;
-
-            document.getElementById('topbarActions').innerHTML = `
-                <button class="btn btn-primary" onclick="openScannerModal()">
-                    <i data-lucide="scan-line"></i> ${at('scanQR') || 'Scan QR'}
-                </button>`;
-            lucide.createIcons();
-
-            c.innerHTML = `
+        function buildClientsShellHTML(stats, downloads) {
+            const s = stats || { total: 0, eligible: 0, partial: 0 };
+            const dl = Number(downloads) || 0;
+            const statuses = [
+                { value: 'all', label: at('allClients') || 'All clients' },
+                { value: 'empty', label: '0/6' },
+                { value: 'partial', label: '1–5/6' },
+                { value: 'complete', label: '6/6 ' + (at('statusConfirmed') || 'Eligible') }
+            ];
+            return `
                 <div class="stats-grid">
                     <div class="stat-card accent">
                         <div class="stat-label">${at('clients') || 'Clients'}</div>
-                        <div class="stat-value">${stats.total || 0}</div>
+                        <div class="stat-value" id="clientsStatTotal">${s.total || 0}</div>
                     </div>
                     <div class="stat-card">
                         <div class="stat-label">${at('statusConfirmed') || 'Eligible'}</div>
-                        <div class="stat-value">${stats.eligible || 0}</div>
+                        <div class="stat-value" id="clientsStatEligible">${s.eligible || 0}</div>
                     </div>
                     <div class="stat-card">
                         <div class="stat-label">${at('pending') || 'In progress'}</div>
-                        <div class="stat-value">${stats.partial || 0}</div>
+                        <div class="stat-value" id="clientsStatPartial">${s.partial || 0}</div>
                     </div>
                     <div class="stat-card">
                         <div class="stat-label">${at('downloadCount') || 'APK Downloads'}</div>
-                        <div class="stat-value" id="downloadsCountValue">${downloads}</div>
+                        <div class="stat-value" id="downloadsCountValue">${dl}</div>
                     </div>
                 </div>
 
@@ -2152,10 +2121,7 @@
                            oninput="onClientsSearch(this.value)"
                            style="flex:1;min-width:180px;">
                     <select id="clientsFilter" onchange="onClientsFilter(this.value)">
-                        <option value="all" ${clientsView.filter === 'all' ? 'selected' : ''}>${at('allClients') || 'All clients'}</option>
-                        <option value="empty" ${clientsView.filter === 'empty' ? 'selected' : ''}>0/6</option>
-                        <option value="partial" ${clientsView.filter === 'partial' ? 'selected' : ''}>1–5/6</option>
-                        <option value="complete" ${clientsView.filter === 'complete' ? 'selected' : ''}>6/6 ${at('statusConfirmed') || 'Eligible'}</option>
+                        ${statuses.map(st => `<option value="${st.value}" ${clientsView.filter === st.value ? 'selected' : ''}>${esc(st.label)}</option>`).join('')}
                     </select>
                     <select id="clientsSort" onchange="onClientsSort(this.value)">
                         <option value="date-desc" ${clientsView.sort === 'date-desc' ? 'selected' : ''}>${at('newestFirst') || 'Newest first'}</option>
@@ -2173,9 +2139,47 @@
                 </h2>
                 <div class="data-list" id="clientsListContainer"></div>
             `;
+        }
+
+        async function hydrateClientsBackground() {
+            let stats = { total: 0, eligible: 0, partial: 0 };
+            let downloads = 0;
+            let clients = [];
+
+            try { const s = await apiGet('getClientStats'); if (s && !s.error) stats = s; }
+            catch (e) { console.warn('[clients] stats failed:', e.message); }
+
+            try { const d = await apiGet('getDownloadCount'); if (d && !d.error) downloads = Number(d.count) || 0; }
+            catch (e) { console.warn('[clients] downloads count failed:', e.message); }
+
+            try { const cl = await apiGet('listClients'); if (cl && !cl.error) clients = cl.clients || []; }
+            catch (e) { console.warn('[clients] listClients failed:', e.message); }
+
+            if (!isAuthenticated() || state.route !== 'clients') return;
+            clientsView._cache = clients;
+
+            const tEl = document.getElementById('clientsStatTotal');
+            const eEl = document.getElementById('clientsStatEligible');
+            const pEl = document.getElementById('clientsStatPartial');
+            const dEl = document.getElementById('downloadsCountValue');
+            if (tEl) tEl.textContent = stats.total || 0;
+            if (eEl) eEl.textContent = stats.eligible || 0;
+            if (pEl) pEl.textContent = stats.partial || 0;
+            if (dEl) dEl.textContent = downloads;
 
             renderClientsList();
+        }
+
+        async function renderClientsView() {
+            const c = document.getElementById('content');
+            document.getElementById('topbarActions').innerHTML = `
+                <button class="btn btn-primary" onclick="openScannerModal()">
+                    <i data-lucide="scan-line"></i> ${at('scanQR') || 'Scan QR'}
+                </button>`;
+            c.innerHTML = buildClientsShellHTML(null, 0);
+            renderClientsList();
             lucide.createIcons();
+            await hydrateClientsBackground();
         }
 
         function renderClientsList() {
@@ -2278,6 +2282,7 @@
         }
 
         let qrScannerInstance = null;
+        let qrScannerSession = 0;
         let scannedClientUniqueId = null;
         let scannedClientData = null;
         let pickedQRPrices = [];
@@ -2289,7 +2294,24 @@
             6600, 7000, 7500, 8000, 8500, 9000, 9500, 10000, 10500, 11000, 11200
         ];
 
+        function openScannerModalImmediately() {
+            state.route = 'clients';
+            document.querySelectorAll('.nav-item[data-route]').forEach(el => {
+                el.classList.toggle('active', el.dataset.route === 'clients');
+            });
+            document.getElementById('pageTitle').textContent = at('clients');
+            document.getElementById('content').innerHTML = buildClientsShellHTML(null, 0);
+            document.getElementById('topbarActions').innerHTML = `
+                <button class="btn btn-primary" onclick="openScannerModal()">
+                    <i data-lucide="scan-line"></i> ${at('scanQR') || 'Scan QR'}
+                </button>`;
+            renderClientsList();
+            openScannerModal();
+            hydrateClientsBackground();
+        }
+
         async function openScannerModal() {
+            stopQrScanner();
             const existing = document.getElementById('qrScanModal');
             if (existing) existing.remove();
 
@@ -2300,7 +2322,7 @@
             const modal = document.createElement('div');
             modal.id = 'qrScanModal';
             modal.className = 'modal-overlay open';
-            modal.style.cssText = 'z-index:600;display:flex;';
+            modal.style.cssText = 'z-index:600;display:flex;animation:none;';
             modal.innerHTML = `
                 <div class="modal" style="max-width:620px;">
                     <div class="modal-header">
@@ -2308,7 +2330,7 @@
                         <button type="button" data-qr-action="close" aria-label="Close"><i data-lucide="x"></i></button>
                     </div>
                     <div class="modal-body">
-                        <div id="qrReader" style="width:100%;border-radius:8px;overflow:hidden;min-height:260px;background:var(--bg);"></div>
+                        <div id="qrReader" style="width:100%;border-radius:8px;overflow:hidden;min-height:240px;background:var(--bg);"></div>
                         <div id="qrScanResult" style="display:none;margin-top:16px;">
                             <div style="background:var(--bg-hover);padding:12px;border-radius:8px;margin-bottom:14px;">
                                 <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
@@ -2371,10 +2393,9 @@
             `;
 
             document.body.appendChild(modal);
-            lucide.createIcons();
-
             modal.addEventListener('click', handleQrModalClick);
-            setTimeout(startQrScanner, 250);
+            startQrScanner();
+            lucide.createIcons();
         }
 
         function handleQrModalClick(e) {
@@ -2504,7 +2525,7 @@
             }).join('');
         }
 
-        function startQrScanner() {
+        async function startQrScanner() {
             const readerEl = document.getElementById('qrReader');
             if (!readerEl) return;
 
@@ -2516,20 +2537,36 @@
                 return;
             }
 
-            try {
-                qrScannerInstance = new Html5Qrcode('qrReader');
-                qrScannerInstance.start(
-                    { facingMode: 'environment' },
-                    { fps: 10, qrbox: { width: 250, height: 250 } },
-                    onQrScanned,
-                    () => { }
-                ).catch(err => {
-                    console.error('Camera start failed', err);
-                    readerEl.innerHTML = `<div style="padding:24px;text-align:center;color:var(--text-secondary);font-size:0.82rem;">
+            const session = ++qrScannerSession;
+            const scanConfig = { fps: 15, qrbox: { width: 220, height: 220 }, disableFlip: false };
+            const onErr = err => {
+                if (session !== qrScannerSession) return;
+                console.error('Camera start failed', err);
+                const el = document.getElementById('qrReader');
+                if (el) {
+                    el.innerHTML = `<div style="padding:24px;text-align:center;color:var(--text-secondary);font-size:0.82rem;">
                         ${at('noCamera') || 'Camera not available'}.<br>
                         <small style="color:var(--text-muted);">${err && err.message ? err.message : ''}</small>
                     </div>`;
-                });
+                }
+            };
+
+            try {
+                const inst = new Html5Qrcode('qrReader');
+                qrScannerInstance = inst;
+
+                let cameraConstraint = { facingMode: 'environment' };
+                try {
+                    const cams = await Html5Qrcode.getCameras();
+                    if (session !== qrScannerSession) return;
+                    if (cams && cams.length) {
+                        const backCam = cams.find(c => /back|rear|environment/i.test(c.label));
+                        cameraConstraint = (backCam || cams[cams.length - 1]).id;
+                    }
+                } catch (_) { }
+
+                if (session !== qrScannerSession || scannedClientUniqueId) return;
+                inst.start(cameraConstraint, scanConfig, onQrScanned, () => { }).catch(onErr);
             } catch (e) {
                 console.error(e);
                 readerEl.innerHTML = `<div style="padding:24px;text-align:center;color:var(--danger);font-size:0.82rem;">
@@ -2539,6 +2576,7 @@
         }
 
         function stopQrScanner() {
+            qrScannerSession++;
             if (!qrScannerInstance) return;
             const inst = qrScannerInstance;
             qrScannerInstance = null;
@@ -2836,27 +2874,15 @@
             document.querySelectorAll('.nav-item[data-route]').forEach(btn => {
                 btn.addEventListener('click', () => navigate(btn.dataset.route));
             });
-            lucide.createIcons();
             setAdminLang(adminLang);
 
             if (isAuthenticated()) {
                 hideLogin();
-                navigate(state.route || 'orders');
+                openScannerModalImmediately();
             } else {
                 showLogin();
             }
         });
-    </script>
-    <script>
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', function () {
-                navigator.serviceWorker.register('sw.js').then(function (reg) {
-                    console.log('Service Worker registered:', reg.scope);
-                }).catch(function (err) {
-                    console.log('Service Worker failed:', err);
-                });
-            });
-        }
     </script>
 </body>
 
