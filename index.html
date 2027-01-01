@@ -400,107 +400,6 @@
             align-items: center;
         }
 
-        /* ═══════════ PRODUCTS GRID ═══════════ */
-        .products-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-            gap: 12px;
-        }
-
-        .product-card {
-            background: var(--bg-card);
-            border: 1px solid var(--border-light);
-            border-radius: var(--radius);
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            transition: border-color 0.15s, transform 0.15s;
-        }
-
-        .product-card:hover {
-            border-color: var(--border);
-        }
-
-        .product-card-img {
-            width: 100%;
-            height: 160px;
-            object-fit: cover;
-            background: var(--bg-hover);
-            display: block;
-        }
-
-        .product-card-body {
-            padding: 12px 14px;
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-
-        .product-card-cat {
-            font-size: 0.68rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: var(--text-muted);
-        }
-
-        .product-card-name {
-            font-weight: 700;
-            font-size: 0.94rem;
-            color: var(--text);
-            line-height: 1.3;
-        }
-
-        .product-card-meta {
-            font-size: 0.74rem;
-            color: var(--text-secondary);
-        }
-
-        .product-card-bottom {
-            margin-top: auto;
-            padding-top: 6px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-        }
-
-        .product-card-price {
-            font-weight: 800;
-            font-size: 1rem;
-            color: var(--accent);
-        }
-
-        .product-card-stock {
-            font-size: 0.72rem;
-            font-weight: 600;
-            color: var(--success);
-        }
-
-        .product-card-stock.out {
-            color: var(--danger);
-        }
-
-        .product-card-actions {
-            display: flex;
-            gap: 6px;
-            padding: 8px 12px;
-            border-top: 1px solid var(--border-light);
-        }
-
-        .form-grid-2 {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-        }
-
-        @media (max-width: 540px) {
-            .form-grid-2 {
-                grid-template-columns: 1fr;
-            }
-        }
-
         /* ═══════════ FILTERS ═══════════ */
         .orders-filter-bar {
             display: flex;
@@ -1298,8 +1197,6 @@
             <nav class="sidebar-nav" id="sidebarNav">
                 <button class="nav-item active" data-route="orders"><i data-lucide="shopping-bag"></i>
                     <span data-i18n="orders">Orders</span></button>
-                <button class="nav-item" data-route="products"><i data-lucide="package"></i>
-                    <span data-i18n="products">Products</span></button>
                 <button class="nav-item" data-route="clients"><i data-lucide="users"></i>
                     <span data-i18n="clients">Clients</span></button>
             </nav>
@@ -1330,66 +1227,10 @@
             <div class="topbar">
                 <button class="menu-btn" onclick="toggleSidebar()"><i data-lucide="menu"></i></button>
                 <h1 id="pageTitle" data-i18n="orders">Orders</h1>
-                <div style="margin-inline-start:auto;display:flex;gap:8px;align-items:center;" id="topbarActions"></div>
+                <div style="margin-inline-start:auto;" id="topbarActions"></div>
             </div>
             <div class="content" id="content"></div>
         </main>
-    </div>
-
-    <!-- ═══════════ PRODUCT MODAL (ADD / EDIT) ═══════════ -->
-    <div class="modal-overlay" id="productModalOverlay" onclick="if(event.target===this)closeProductModal()">
-        <div class="modal" style="max-width:560px;">
-            <div class="modal-header">
-                <h2 id="productModalTitle" data-i18n="addProduct">Add product</h2>
-                <button type="button" onclick="closeProductModal()"><i data-lucide="x"></i></button>
-            </div>
-            <div class="modal-body">
-                <div class="form-field" style="margin-bottom:12px;">
-                    <label data-i18n="productName">Product name</label>
-                    <input type="text" id="pm_name" required>
-                </div>
-                <div class="form-grid-2" style="margin-bottom:12px;">
-                    <div class="form-field">
-                        <label data-i18n="category">Category</label>
-                        <input type="text" id="pm_category" list="productCategoriesList">
-                        <datalist id="productCategoriesList"></datalist>
-                    </div>
-                    <div class="form-field">
-                        <label data-i18n="price">Price (DA)</label>
-                        <input type="number" id="pm_price" min="0" step="1">
-                    </div>
-                </div>
-                <div class="form-grid-2" style="margin-bottom:12px;">
-                    <div class="form-field">
-                        <label data-i18n="stock">Stock</label>
-                        <input type="number" id="pm_stock" min="0" step="1">
-                    </div>
-                    <div class="form-field">
-                        <label data-i18n="volume">Volume</label>
-                        <input type="text" id="pm_volume" placeholder="e.g. 100ml, 10ml">
-                    </div>
-                </div>
-                <div class="form-grid-2" style="margin-bottom:12px;">
-                    <div class="form-field">
-                        <label data-i18n="type">Type</label>
-                        <input type="text" id="pm_type" placeholder="e.g. Eau de Parfum">
-                    </div>
-                    <div class="form-field">
-                        <label data-i18n="imageUrl">Image URL</label>
-                        <input type="url" id="pm_image1" placeholder="https://...">
-                    </div>
-                </div>
-                <div class="form-field">
-                    <label data-i18n="description">Description</label>
-                    <textarea id="pm_description" style="min-height:70px;"></textarea>
-                </div>
-                <div id="pm_error" class="login-error" style="display:none;margin-top:10px;"></div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" onclick="closeProductModal()" data-i18n="cancel">Cancel</button>
-                <button type="button" class="btn btn-primary" id="pm_saveBtn" onclick="saveProductModal()" data-i18n="save">Save</button>
-            </div>
-        </div>
     </div>
 
     <!-- ═══════════ ORDER DETAIL MODAL ═══════════ -->
@@ -1480,14 +1321,7 @@
         // ═══════════════════════════════════════════════════════════
         const adminI18n = {
             en: {
-                orders: 'Orders', products: 'Products',
-                addProduct: 'Add product', editProduct: 'Edit product',
-                productName: 'Product name', category: 'Category', allCategories: 'All categories',
-                price: 'Price (DA)', stock: 'Stock', imageUrl: 'Image URL', description: 'Description',
-                searchProducts: 'Search products by name, category…',
-                noProductsMatch: 'No products match the current filters',
-                productAdded: 'Product added', productUpdated: 'Product updated', productDeleted: 'Product deleted',
-                nameRequired: 'Product name is required',
+                orders: 'Orders',
                 edit: 'Edit', delete: 'Delete', save: 'Save',
                 cancel: 'Cancel', refresh: 'Refresh', search: 'Search',
                 confirm: 'Confirm', revenue: 'Revenue', pending: 'Pending',
@@ -1549,14 +1383,7 @@
                 pickupTime: 'Pickup time'
             },
             fr: {
-                orders: 'Commandes', products: 'Produits',
-                addProduct: 'Ajouter un produit', editProduct: 'Modifier le produit',
-                productName: 'Nom du produit', category: 'Catégorie', allCategories: 'Toutes les catégories',
-                price: 'Prix (DA)', stock: 'Stock', imageUrl: 'URL de l\'image', description: 'Description',
-                searchProducts: 'Rechercher un produit par nom, catégorie…',
-                noProductsMatch: 'Aucun produit ne correspond aux filtres',
-                productAdded: 'Produit ajouté', productUpdated: 'Produit mis à jour', productDeleted: 'Produit supprimé',
-                nameRequired: 'Le nom du produit est requis',
+                orders: 'Commandes',
                 edit: 'Modifier', delete: 'Supprimer', save: 'Enregistrer',
                 cancel: 'Annuler', refresh: 'Actualiser', search: 'Rechercher',
                 confirm: 'Confirmer', revenue: 'Revenus', pending: 'En attente',
@@ -1618,14 +1445,7 @@
                 pickupTime: 'Heure de retrait'
             },
             ar: {
-                orders: 'الطلبات', products: 'المنتجات',
-                addProduct: 'إضافة منتج', editProduct: 'تعديل المنتج',
-                productName: 'اسم المنتج', category: 'الفئة', allCategories: 'كل الفئات',
-                price: 'السعر (د.ج)', stock: 'المخزون', imageUrl: 'رابط الصورة', description: 'الوصف',
-                searchProducts: 'بحث عن منتج بالاسم أو الفئة…',
-                noProductsMatch: 'لا توجد منتجات مطابقة',
-                productAdded: 'تمت إضافة المنتج', productUpdated: 'تم تحديث المنتج', productDeleted: 'تم حذف المنتج',
-                nameRequired: 'اسم المنتج مطلوب',
+                orders: 'الطلبات',
                 edit: 'تعديل', delete: 'حذف', save: 'حفظ',
                 cancel: 'إلغاء', refresh: 'تحديث', search: 'بحث',
                 confirm: 'تأكيد', revenue: 'الإيرادات', pending: 'قيد الانتظار',
@@ -1713,9 +1533,6 @@
             ordersDateFilter: 'all',
             ordersDateFrom: '',
             ordersDateTo: '',
-            productsSearch: '',
-            productsCategory: 'all',
-            productsSort: 'default',
             pendingStatuses: {},
             lastFetched: {},
             pending: {}
@@ -1753,10 +1570,7 @@
             Object.keys(params).forEach(k => fd.append(k, params[k]));
 
             const bust = () => {
-                if (params.entity) {
-                    invalidateEntity(params.entity);
-                }
-                if (action === 'deleteOrder' || action === 'updateOrderStatus') {
+                if (params.entity === 'orders' || action === 'deleteOrder' || action === 'updateOrderStatus') {
                     invalidateEntity('orders');
                 }
             };
@@ -1887,7 +1701,6 @@
             const route = state.route || 'clients';
             document.getElementById('pageTitle').textContent = at(route);
             if (route === 'orders') renderOrdersView();
-            else if (route === 'products') renderProductsView();
             else renderClientsView();
         }
 
@@ -1938,14 +1751,15 @@
         function normalizePickupDate(val) {
             if (!val) return '';
             const s = String(val).trim();
-            if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+            if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;         // already YYYY-MM-DD
             const d = new Date(s);
             if (isNaN(d.getTime())) return s;
+            // Format in the shop's timezone so the day the customer picked is preserved
             try {
                 return new Intl.DateTimeFormat('en-CA', {
                     timeZone: 'Africa/Algiers',
                     year: 'numeric', month: '2-digit', day: '2-digit'
-                }).format(d);
+                }).format(d);                                       // → 2026-12-22
             } catch (_) {
                 const y = d.getFullYear(), m = String(d.getMonth() + 1).padStart(2, '0'), dd = String(d.getDate()).padStart(2, '0');
                 return `${y}-${m}-${dd}`;
@@ -1954,7 +1768,7 @@
         function normalizePickupTime(val) {
             if (!val) return '';
             const s = String(val).trim();
-            if (/^\d{2}:\d{2}$/.test(s)) return s;
+            if (/^\d{2}:\d{2}$/.test(s)) return s;               // already HH:mm
             const d = new Date(s);
             if (isNaN(d.getTime())) return s;
             try {
@@ -1988,228 +1802,6 @@
             if (pm === 'ccp') return at('payCCP') || 'Compte CCP';
             if (pm === 'baridimob') return at('payBaridiMob') || 'BaridiMob';
             return at('payCod') || 'Cash on delivery';
-        }
-
-        // ═══════════════════════════════════════════════════════════
-        // PRODUCTS (VIEW, ADD, EDIT, DELETE)
-        // ═══════════════════════════════════════════════════════════
-        let editingProductRow = null;
-
-        async function renderProductsView() {
-            const c = document.getElementById('content');
-            c.innerHTML = '<div class="loader"></div>';
-            await loadEntity('products');
-            if (!isAuthenticated() || state.route !== 'products') return;
-
-            document.getElementById('topbarActions').innerHTML = `
-                <button class="btn btn-secondary" onclick="reloadProductsView()">
-                    <i data-lucide="refresh-cw"></i> ${at('refresh')}
-                </button>
-                <button class="btn btn-primary" onclick="openProductModal()">
-                    <i data-lucide="plus"></i> ${at('addProduct')}
-                </button>`;
-
-            const products = state.entities.products || [];
-            const categories = Array.from(new Set(
-                products.map(p => String(p.category || '').trim()).filter(Boolean)
-            )).sort((a, b) => a.localeCompare(b));
-
-            c.innerHTML = `
-                <div class="toolbar">
-                    <input type="text" id="productsSearchInput"
-                           placeholder="${esc(at('searchProducts'))}"
-                           value="${esc(state.productsSearch)}"
-                           oninput="onProductsSearch(this.value)">
-                    <select id="productsCategoryFilter" onchange="onProductsCategory(this.value)">
-                        <option value="all" ${state.productsCategory === 'all' ? 'selected' : ''}>${at('allCategories')}</option>
-                        ${categories.map(cat => `<option value="${esc(cat)}" ${state.productsCategory === cat ? 'selected' : ''}>${esc(cat)}</option>`).join('')}
-                    </select>
-                    <select id="productsSortSelect" onchange="onProductsSort(this.value)">
-                        <option value="default" ${state.productsSort === 'default' ? 'selected' : ''}>${at('sortOrder')}</option>
-                        <option value="price-asc" ${state.productsSort === 'price-asc' ? 'selected' : ''}>${at('priceAsc')}</option>
-                        <option value="price-desc" ${state.productsSort === 'price-desc' ? 'selected' : ''}>${at('priceDesc')}</option>
-                    </select>
-                </div>
-                <div id="productsGridContainer"></div>`;
-
-            renderProductsGrid();
-            lucide.createIcons();
-        }
-
-        async function reloadProductsView() {
-            await loadEntity('products', true);
-            renderProductsView();
-            showToast(at('reloaded'), 'success');
-        }
-
-        function onProductsSearch(v) { state.productsSearch = v.trim(); renderProductsGrid(); }
-        function onProductsCategory(v) { state.productsCategory = v; renderProductsGrid(); }
-        function onProductsSort(v) { state.productsSort = v; renderProductsGrid(); }
-
-        function renderProductsGrid() {
-            const container = document.getElementById('productsGridContainer');
-            if (!container) return;
-
-            let list = (state.entities.products || []).slice();
-            const q = state.productsSearch.toLowerCase();
-            if (q) {
-                list = list.filter(p =>
-                    String(p.name || '').toLowerCase().includes(q) ||
-                    String(p.category || '').toLowerCase().includes(q) ||
-                    String(p.type || '').toLowerCase().includes(q)
-                );
-            }
-            if (state.productsCategory !== 'all') {
-                list = list.filter(p => String(p.category || '').trim() === state.productsCategory);
-            }
-            if (state.productsSort === 'price-asc') {
-                list.sort((a, b) => Number(a.price || 0) - Number(b.price || 0));
-            } else if (state.productsSort === 'price-desc') {
-                list.sort((a, b) => Number(b.price || 0) - Number(a.price || 0));
-            }
-
-            if (list.length === 0) {
-                container.innerHTML = `<div class="empty-state"><i data-lucide="package"></i><p>${at('noProductsMatch')}</p></div>`;
-                lucide.createIcons();
-                return;
-            }
-
-            container.innerHTML = `
-                <div class="products-grid">
-                    ${list.map(p => {
-                        const img = p.image1 || ('https://picsum.photos/seed/' + encodeURIComponent(p.id || p.name || 'prod') + '/300/200');
-                        const stockNum = p.stock !== undefined && p.stock !== '' ? Number(p.stock) : null;
-                        const stockLabel = stockNum !== null && isFinite(stockNum)
-                            ? (stockNum > 0 ? `${at('stock')}: ${stockNum}` : `${at('stock')}: 0`)
-                            : '';
-                        const metaParts = [p.volume, p.type].filter(Boolean).map(esc).join(' · ');
-                        return `
-                            <div class="product-card" data-product-row="${p._row}">
-                                <img class="product-card-img" src="${esc(img)}" alt="${esc(p.name || '')}">
-                                <div class="product-card-body">
-                                    <div class="product-card-cat">${esc(p.category || '—')}</div>
-                                    <div class="product-card-name">${esc(p.name || '')}</div>
-                                    ${metaParts ? `<div class="product-card-meta">${metaParts}</div>` : ''}
-                                    <div class="product-card-bottom">
-                                        <div class="product-card-price">${Number(p.price || 0).toLocaleString()} DA</div>
-                                        ${stockLabel ? `<div class="product-card-stock ${stockNum <= 0 ? 'out' : ''}">${esc(stockLabel)}</div>` : ''}
-                                    </div>
-                                </div>
-                                <div class="product-card-actions">
-                                    <button type="button" class="btn btn-secondary btn-sm" style="flex:1;justify-content:center;" onclick="openProductModal(${p._row})">
-                                        <i data-lucide="pencil"></i> ${at('edit')}
-                                    </button>
-                                    <button type="button" class="btn btn-danger btn-icon" onclick="deleteProductRow(${p._row}, '${esc(String(p.name || p.id || ''))}')" title="${at('delete')}">
-                                        <i data-lucide="trash-2"></i>
-                                    </button>
-                                </div>
-                            </div>`;
-                    }).join('')}
-                </div>`;
-            lucide.createIcons();
-        }
-
-        function openProductModal(row = null) {
-            editingProductRow = row;
-            const products = state.entities.products || [];
-            const prod = row != null ? products.find(p => p._row === row) : null;
-
-            const categories = Array.from(new Set(
-                products.map(p => String(p.category || '').trim()).filter(Boolean)
-            ));
-            const dl = document.getElementById('productCategoriesList');
-            if (dl) {
-                dl.innerHTML = categories.map(cat => `<option value="${esc(cat)}"></option>`).join('');
-            }
-
-            document.getElementById('productModalTitle').textContent = prod ? at('editProduct') : at('addProduct');
-            document.getElementById('pm_name').value = prod ? (prod.name || '') : '';
-            document.getElementById('pm_category').value = prod ? (prod.category || '') : '';
-            document.getElementById('pm_price').value = prod && prod.price != null ? prod.price : '';
-            document.getElementById('pm_stock').value = prod && prod.stock != null ? prod.stock : '';
-            document.getElementById('pm_volume').value = prod ? (prod.volume || '') : '';
-            document.getElementById('pm_type').value = prod ? (prod.type || '') : '';
-            document.getElementById('pm_image1').value = prod ? (prod.image1 || '') : '';
-            document.getElementById('pm_description').value = prod ? (prod.description || '') : '';
-            document.getElementById('pm_error').style.display = 'none';
-
-            document.getElementById('productModalOverlay').classList.add('open');
-            document.body.style.overflow = 'hidden';
-            setTimeout(() => { const n = document.getElementById('pm_name'); if (n) n.focus(); }, 60);
-            lucide.createIcons();
-        }
-
-        function closeProductModal() {
-            document.getElementById('productModalOverlay').classList.remove('open');
-            document.body.style.overflow = '';
-            editingProductRow = null;
-        }
-
-        async function saveProductModal() {
-            const err = document.getElementById('pm_error');
-            const btn = document.getElementById('pm_saveBtn');
-            err.style.display = 'none';
-
-            const name = document.getElementById('pm_name').value.trim();
-            if (!name) {
-                err.textContent = at('nameRequired');
-                err.style.display = 'block';
-                return;
-            }
-
-            const priceRaw = document.getElementById('pm_price').value;
-            const stockRaw = document.getElementById('pm_stock').value;
-
-            const data = {
-                name,
-                category: document.getElementById('pm_category').value.trim(),
-                price: priceRaw !== '' ? Number(priceRaw) : 0,
-                stock: stockRaw !== '' ? Number(stockRaw) : 0,
-                volume: document.getElementById('pm_volume').value.trim(),
-                type: document.getElementById('pm_type').value.trim(),
-                image1: document.getElementById('pm_image1').value.trim(),
-                description: document.getElementById('pm_description').value.trim()
-            };
-
-            btn.disabled = true;
-            try {
-                if (editingProductRow != null) {
-                    await apiPost('update', {
-                        entity: 'products',
-                        _row: editingProductRow,
-                        data: JSON.stringify(data)
-                    });
-                    showToast(at('productUpdated'), 'success');
-                } else {
-                    await apiPost('create', {
-                        entity: 'products',
-                        data: JSON.stringify(data)
-                    });
-                    showToast(at('productAdded'), 'success');
-                }
-                closeProductModal();
-                await loadEntity('products', true);
-                if (state.route === 'products') renderProductsView();
-            } catch (e) {
-                err.textContent = e.message || at('saveFailed');
-                err.style.display = 'block';
-            } finally {
-                btn.disabled = false;
-            }
-        }
-
-        function deleteProductRow(row, label) {
-            showAdminConfirm(at('confirmDelete'), at('deleteItemConfirm', { name: label }), async () => {
-                try {
-                    await apiPost('delete', { entity: 'products', _row: row });
-                    state.entities.products = (state.entities.products || []).filter(p => p._row !== row);
-                    invalidateEntity('products');
-                    showToast(at('productDeleted'), 'success');
-                    renderProductsGrid();
-                } catch (e) {
-                    showToast(at('deleteFailed') + ': ' + e.message, 'error');
-                }
-            });
         }
 
         // ═══════════════════════════════════════════════════════════
